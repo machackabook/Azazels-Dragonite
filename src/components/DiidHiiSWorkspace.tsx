@@ -30,6 +30,7 @@ import {
   EyeOff,
   Orbit
 } from 'lucide-react';
+import { BiometricCameraFeed } from './BiometricCameraFeed';
 
 interface DiidHiiSWorkspaceProps {
   addLog: (entry: any) => void;
@@ -403,6 +404,15 @@ export const DiidHiiSWorkspace: React.FC<DiidHiiSWorkspaceProps> = ({ addLog }) 
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Real-Time Biometric Camera Feed Sentinel */}
+          <BiometricCameraFeed 
+            addLog={addLog} 
+            onPresenceVerified={(receipt) => {
+              if (receipt) setLastReceipt(receipt);
+              fetchLedger();
+            }} 
+          />
+
           {/* Unlocked Controls & R(θ)² Verification Pipeline */}
           <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-6 shadow-xl">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">

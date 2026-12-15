@@ -1,11 +1,11 @@
 {
   "projectId": "the-nexus-generation",
-  "appId": "1:716172076267:web:b6c91683fe274e50980aae",
+  "appId": "1:716172076267:web:7e047a359d01601a980aae",
   "apiKey": "AIzaSyAAmDS8SGZb8zSwIJwAXOWW6nN6-oVtC7I",
   "authDomain": "the-nexus-generation.firebaseapp.com",
   "storageBucket": "the-nexus-generation.firebasestorage.app",
   "messagingSenderId": "716172076267",
-  "measurementId": "",
+  "measurementId": "G-QXJZ9MBHL4",
   "oAuthClientId": "716172076267-qfk6ba48lm8lpam8h8e2fc5cvu1bjj3k.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

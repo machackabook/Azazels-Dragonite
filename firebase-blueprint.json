@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "tacticalLayout": {
+      "title": "Tactical Layout",
+      "description": "A saved simulation preset configuration of the hardened golden army mesh including nodes, jamming zones, and probes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "The unique layout ID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The human-readable name of the layout"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional details about this tactical preset"
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "The Firebase User UID who created and owns this layout"
+        },
+        "nodesJson": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "JSON string representing the serialized nodes state to avoid unbounded nested rules"
+        },
+        "jammingZonesJson": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "JSON string representing the serialized jamming zones"
+        },
+        "probesJson": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "JSON string representing the serialized probes"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server timestamp when created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server timestamp when last updated"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "userId",
+        "nodesJson",
+        "jammingZonesJson",
+        "probesJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "tacticalLayouts/{layoutId}": {
+      "schema": "tacticalLayout",
+      "description": "Collection of saved tactical simulation presets"
+    }
+  }
+}

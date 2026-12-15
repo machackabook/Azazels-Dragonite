@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+
+    // Check if the user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Check if the user has a verified email
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Sanitize and validate document IDs
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    // Get the incoming resource data
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Get the existing resource data
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for a Tactical Layout object
+    function isValidTacticalLayout(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 100
+        && data.userId is string && data.userId == request.auth.uid
+        && data.nodesJson is string && data.nodesJson.size() <= 50000
+        && data.jammingZonesJson is string && data.jammingZonesJson.size() <= 10000
+        && data.probesJson is string && data.probesJson.size() <= 10000;
+    }
+
+    // --- Tactical Layout Rules ---
+    match /tacticalLayouts/{layoutId} {
+      // Hardened Document ID check
+      allow get: if isVerifiedUser() && isValidId(layoutId) && existing().userId == request.auth.uid;
+      
+      // Hardened Secure List check
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+
+      // Create rule
+      allow create: if isVerifiedUser() 
+        && isValidId(layoutId) 
+        && isValidTacticalLayout(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update rule
+      allow update: if isVerifiedUser()
+        && isValidId(layoutId)
+        && isValidTacticalLayout(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      // Delete rule
+      allow delete: if isVerifiedUser() && isValidId(layoutId) && existing().userId == request.auth.uid;
+    }
+  }
+}
