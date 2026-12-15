@@ -1,0 +1,26 @@
+# --- Nexus Sovereign Seal + Zero Host Config Trust Ruleset ---
+# Path: /private/etc/pf.conf.nexus
+# Policy: Zero Host Config Trust (ignores /etc/hosts trust, blocks mDNS/Bonjour, enforces loopback PID scoping)
+
+set block-policy drop
+set skip on {}
+
+# Normalize and scrub all incoming packets
+scrub in all
+
+# Block all traffic by default, in and out (Zero Host Config Trust)
+block drop log all
+
+# Sever mDNS / Bonjour / Link-Local Host Resolution Spoofing
+block drop quick proto udp to any port { 5353, 5355, 137, 138 }
+block drop quick from any to 224.0.0.0/4
+
+# Scoped Loopback: Only verified local services (Ollama 127.0.0.1:11434, Bridge :3000, Daemon :8080)
+pass quick on lo0 proto tcp from 127.0.0.1 to 127.0.0.1 port { 3000, 8080, 8088, 11434 }
+
+# Trusted DNS over strict pinned resolvers (Zero /etc/hosts fallback)
+pass out quick proto { tcp, udp } to 1.1.1.1 port 53
+pass out quick proto { tcp, udp } to 8.8.8.8 port 53
+
+# Tumbler-Attested Outbound HTTPS (443) for Gemini CLI & Secure Git Sync
+pass out quick proto tcp to any port 443 keep state

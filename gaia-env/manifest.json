@@ -1,0 +1,14 @@
+{
+  "name": "gaia-env-azazel-suite",
+  "version": "4.2.0",
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "ollama-localhost-wrapper": "127.0.0.1:11434",
+    "geminicli-bridge": "/api/gemini-cli",
+    "firebase": "^13.5.0",
+    "mitre-attack-navigator": "15.0",
+    "kali-dragon-polyglot": "./polyglot/kali_dragon_polyglot.sh",
+    "ble-gatt-php-bridge": "./php/ble_gatt_bridge.php",
+    "zero-trust-tumbler": "/api/tumbler"
+  }
+}

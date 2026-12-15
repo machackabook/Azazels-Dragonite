@@ -1,0 +1,78 @@
+{
+  "profile": {
+    "id": "azazel-sovereign-v4",
+    "name": "Azazel",
+    "codename": "KALI_DRAGON_SOVEREIGN",
+    "version": "4.2.0",
+    "host": "dragon-ios-core.nexus",
+    "environment": "gaia-env",
+    "tripaneLayout": {
+      "leftPane": "gaia-env-tree & google-drive-explorer",
+      "centerPane": "azazel-profile-json & polyglot-editor",
+      "rightPane": "geminicli-ollama-custom-wrapper"
+    }
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "ollama-wrapper": "http://127.0.0.1:11434",
+    "gemini-cli": "/api/gemini-cli",
+    "firebase-drive-sync": "^13.5.0",
+    "mitre-attack-navigator": "v4.5-enterprise",
+    "ble-gatt-php-bridge": "./php/ble_gatt_bridge.php"
+  },
+  "aiRuntime": {
+    "primaryEngine": "geminicli-ollama-hybrid",
+    "ollamaEndpoint": "http://127.0.0.1:11434",
+    "ollamaCustomModel": "azazel-dragon:latest",
+    "geminiModel": "gemini-4-hydrogen",
+    "routedThroughAirGap": true,
+    "requireZeroTrustAttestation": true
+  },
+  "airGapFirewall": {
+    "rulesetPath": "/private/etc/pf.conf.nexus",
+    "zeroHostConfigTrust": true,
+    "ignoreEtcHosts": true,
+    "blockMdnsBonjour": true,
+    "blockAppleFlowDiverts": true,
+    "loopbackAllowlist": [
+      "127.0.0.1:11434",
+      "127.0.0.1:3000",
+      "127.0.0.1:8080"
+    ],
+    "tumblerHandshake": {
+      "enabled": true,
+      "cycleIntervalSec": 15,
+      "rings": 4,
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "mitreSuite": {
+    "matrix": "enterprise-attack",
+    "kaliDragonPolyglot": true,
+    "activeTactics": [
+      "TA0043",
+      "TA0001",
+      "TA0002",
+      "TA0003",
+      "TA0005",
+      "TA0007",
+      "TA0011"
+    ]
+  },
+  "networkTaskManager": {
+    "wirelessDebugging": {
+      "adbTcpPort": 5555,
+      "mdnsDiscovery": false,
+      "zeroTrustOnly": true
+    },
+    "streamingDevices": {
+      "protocols": ["RTSP", "DLNA", "AirPlay-Isolated"],
+      "maxBitrateMbps": 25
+    },
+    "bleGattServer": {
+      "serviceUuid": "0000aa01-0000-1000-8000-00805f9b34fb",
+      "controlCharacteristic": "0000aa02-0000-1000-8000-00805f9b34fb",
+      "phpBridge": "/api/backend-bridge"
+    }
+  }
+}

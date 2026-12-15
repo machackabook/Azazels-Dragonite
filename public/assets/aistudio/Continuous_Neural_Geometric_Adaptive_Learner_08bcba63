@@ -1,0 +1,642 @@
+﻿Continuous Neural Geometric Adaptive Learner
+
+
+import numpy as np
+
+# Base Mathematical & Geometric Constants
+PI = np.pi
+PHI = (1.0 + np.sqrt(5.0)) / 2.0  # Golden Ratio (~1.618034)
+GOLDEN_ANGLE = PI * (3.0 - np.sqrt(5.0))  # ~2.399963 rad (137.508 deg)
+G_NEWTON = 6.67430e-11  # Universal Gravitational Constant (m^3 kg^-1 s^-2)
+K_BOLTZMANN = 1.380649e-23  # Boltzmann Constant (J/K)
+M_EARTH = 5.972e24  # Planetary Reference Mass (kg)
+R_EARTH = 6.371e6  # Planetary Reference Radius (m)
+
+
+class ContinuousNeuralGeometricLearner:
+   """
+   An unbound, self-resetting continuous neural adaptive learning (ADL) physics engine:
+   - Autonomous Computation-Triggered Self-Reset: Tracks total floating-point / step computations
+     and autonomously triggers a clean structural & inertial reset upon reaching a configurable
+     computation threshold (`reset_horizon`), without hardcoded episode or checkpoint loops.
+   - Unbound / Unconstrained Magnitude Dynamics: Removes artificial clipping bounds on velocities,
+     frequencies, weights, damping ratios, and energy magnitudes, allowing mass-coupled equations
+     to scale naturally across arbitrary physical regimes.
+   - Mass-Coupled Core Scientific & Mathematical Equations:
+     1) Vis-viva & Gravitational Field Potential: U_g = -G * M_earth * m / (R_earth + z)
+     2) Lagrangian Action & Hamiltonian Total Energy: L = T - V, H = T + V
+     3) Helmholtz Free Energy & Thermodynamic Entropy: F = H - T_kelvin * S_shannon
+     4) Reynolds Number & Dynamic Viscosity Aerodynamics: Re = (rho * v * L_char) / mu
+     5) Relativistic Mass-Energy / Lorentz Factor Scaling: gamma_L = 1 / sqrt(1 - (v/c)^2)
+     6) Abstract Algebra (Lie Group R_{>0} & SO(2) Exponential/Logarithmic Maps) assisting inverse
+        square-root exponential moving averages for unconstrained c1..c4 scaling.
+   """
+
+   def __init__(
+       self,
+       state_dim=10,
+       hidden_dim=28,
+       action_dim=2,  # [freq_delta_control, pitch_control]
+       mass=2.5,
+       radius=0.35,
+       shear_modulus=26e9,  # Aluminum-like structural rigidity (Pa)
+       shaft_radius=0.015,
+       shaft_length=0.25,
+       rho=1.225,
+       dynamic_viscosity=1.81e-5,  # Air dynamic viscosity mu (Pa*s)
+       wing_area=0.45,
+       base_lr=1.5,  # 1.5x singular scaling factor & unified reward-seismic-haptic bridge
+       gamma=0.96,
+       zeta_base=0.707,  # Nominal critical structural damping ratio
+       reset_horizon=500,  # Computation count threshold at which the engine autonomously resets itself
+   ):
+       self.state_dim = state_dim
+       self.hidden_dim = hidden_dim
+       self.action_dim = action_dim
+
+       # Physical Vehicle & Fluid Parameters
+       self.mass = mass
+       self.radius = radius
+       self.rho = rho
+       self.dynamic_viscosity = dynamic_viscosity
+       self.wing_area = wing_area
+       self.characteristic_length = np.sqrt(wing_area)
+       self.g = (G_NEWTON * M_EARTH) / (R_EARTH**2)  # Derived surface gravitational acceleration
+
+       # Torsional Rigidity (J * G / L) where polar moment J = (pi / 2) * r^4
+       polar_moment_j = (PI / 2.0) * (shaft_radius**4)
+       self.torsional_stiffness = (polar_moment_j * shear_modulus) / shaft_length
+
+       # Dynamic Geometric, Structural Damping (Zeta), & 1.5x Bridge Hyperparameters
+       self.dynamic_psi = GOLDEN_ANGLE
+       self.dynamic_phi = PHI
+       self.zeta = zeta_base
+       self.base_lr = base_lr
+       self.bridge_scale = base_lr
+       self.gamma = gamma
+       self.exploration_sigma = 0.18
+
+       # Autonomous Computation Reset Tracking
+       self.reset_horizon = reset_horizon
+       self.computation_count = 0
+       self.reset_cycle_count = 0
+
+       # Continuous Neural Actor-Critic Parameters (Xavier-scaled initialization)
+       rng = np.random.default_rng(42)
+       self.w1_actor = rng.normal(0.0, np.sqrt(2.0 / (state_dim + hidden_dim)), (state_dim, hidden_dim))
+       self.b1_actor = np.zeros(hidden_dim)
+       self.w2_actor = rng.normal(0.0, np.sqrt(2.0 / (hidden_dim + action_dim)), (hidden_dim, action_dim))
+       self.b2_actor = np.zeros(action_dim)
+
+       self.w1_critic = rng.normal(0.0, np.sqrt(2.0 / (state_dim + hidden_dim)), (state_dim, hidden_dim))
+       self.b1_critic = np.zeros(hidden_dim)
+       self.w2_critic = rng.normal(0.0, np.sqrt(2.0 / (hidden_dim + 1)), (hidden_dim, 1))
+       self.b2_critic = np.zeros(1)
+
+       # Dynamically Scaled Power Coupling Weights [c1: torque/torsion, c2: lift, c3: gravity, c4: thrust]
+       self.weights = np.array([0.25, 0.25, 0.25, 0.25], dtype=np.float64)
+
+       # Abstract Algebra Lie-Algebraic EMA Trackers (in tangent space g = R^4)
+       self.log_power_ema = np.zeros(4, dtype=np.float64)
+       self.power_ema = np.ones(4, dtype=np.float64)
+       self.so2_phase_matrix = np.eye(2, dtype=np.float64)
+       self.dataset_scale_ema = 1.0
+       self.state_mean = np.zeros(state_dim, dtype=np.float64)
+       self.state_var = np.ones(state_dim, dtype=np.float64)
+       self.td_error_ema = 0.1
+       self.step_count = 0
+
+       # SW-to-NE Diagonal Progression & Skill Curriculum State
+       self.sw_ne_progress = 0.0
+       self.corner_angle = -3.0 * PI / 4.0
+       self.ebb_flow_phase = 0.0
+       self.active_skill_stage = 0
+       self.in_critical_cycle = False
+       self.skill_registry = [
+           "0: Inertial Momentum Lock",
+           "1: Torsional Phase Coupling",
+           "2: Aerodynamic Lift Vectoring",
+           "3: Lie-Algebraic Power Equalization",
+           "4: Seismic-Haptic Resonance Bridge",
+           "5: CRITICAL CYCLE (Full Harmonic Synthesis)",
+       ]
+
+       # Haptic & Seismic Telemetry Buffer
+       self.haptic_buffer = np.zeros(8, dtype=np.float64)
+
+       # Initialize Continuous Physical State
+       self.reset_state()
+
+   def reset_state(self):
+       """
+       Resets physical coordinates, momenta, multi-form energies, and phase manifolds
+       when triggered autonomously at a scheduled future computation horizon.
+       """
+       self.altitude = 10.0                # meters (z)
+       self.vz = 0.0                       # vertical velocity (m/s)
+       self.az = 0.0                       # vertical acceleration (m/s^2)
+       self.vx = 5.0                       # forward airspeed (m/s)
+       self.ax = 0.0                       # forward acceleration (m/s^2)
+       self.freq = 12.0                    # rotational frequency f (Hz)
+       self.omega = 2.0 * PI * self.freq   # angular velocity w = 2*pi*f (rad/s)
+       self.alpha_ang = 0.0                # angular acceleration (rad/s^2)
+       self.twist_angle = 0.01             # structural torsional deflection theta (rad)
+       self.battery_soc = 1.0              # normalized battery state of charge
+       self.thermal_load = 0.15            # normalized thermal saturation
+       self.temperature_kelvin = 293.15    # ambient thermodynamic temperature (K)
+
+       # Mass-Coupled Momentum & Core Scientific Energy Quantities
+       self.linear_momentum = np.array([self.mass * self.vx, self.mass * self.vz], dtype=np.float64)
+       inertia = (self.mass * (self.radius**2)) / (self.dynamic_phi**2)
+       self.angular_momentum = inertia * self.omega
+       self.ke_translational = 0.5 * self.mass * (self.vx**2 + self.vz**2)
+       self.ke_rotational = 0.5 * inertia * (self.omega**2)
+       # Exact Newtonian Gravitational Potential Energy relative to Earth's surface
+       self.pe_gravitational = G_NEWTON * M_EARTH * self.mass * (
+           (1.0 / R_EARTH) - (1.0 / (R_EARTH + self.altitude))
+       )
+       self.pe_torsional = 0.5 * self.torsional_stiffness * (self.twist_angle**2)
+       self.hamiltonian_energy = (
+           self.ke_translational + self.ke_rotational + self.pe_gravitational + self.pe_torsional
+       )
+       self.lagrangian_action = (
+           (self.ke_translational + self.ke_rotational) - (self.pe_gravitational + self.pe_torsional)
+       )
+       self.helmholtz_free_energy = self.hamiltonian_energy
+       self.reynolds_number = (self.rho * self.vx * self.characteristic_length) / self.dynamic_viscosity
+       self.haptic_buffer.fill(0.0)
+       return self._get_continuous_state()
+
+   def _advance_sw_to_ne_curriculum(self):
+       """
+       Structures learning progression along a linear SW-to-NE growing ramp with a steady
+       corner-to-corner angular structure (-3pi/4 -> +pi/4) and rhythmic ebb-and-flow curve.
+       Scales dynamically relative to the configured computation reset horizon without upper bounds.
+       """
+       scale_denominator = max(1, self.reset_horizon)
+       base_ramp = (self.step_count % scale_denominator) / scale_denominator + (0.25 * self.reset_cycle_count)
+       self.ebb_flow_phase += (2.0 * PI) / (30.0 * self.dynamic_phi)
+       ebb_flow_wave = 0.06 * np.sin(self.ebb_flow_phase) + 0.03 * np.cos(self.ebb_flow_phase / PHI)
+
+       # Unbound SW-to-NE coordinate grows across computation cycles
+       self.sw_ne_progress = base_ramp + ebb_flow_wave
+
+       # Continuous corner-to-corner angular sweep
+       angular_span = PI / 2.0
+       self.corner_angle = (-3.0 * PI / 4.0) + self.sw_ne_progress * angular_span
+
+       # Sequential Skill Unlocking followed by Enhanced Critical Cycle
+       phase_mod = self.sw_ne_progress % 1.08
+       if phase_mod < 0.18:
+           self.active_skill_stage = 0
+           self.in_critical_cycle = False
+       elif phase_mod < 0.36:
+           self.active_skill_stage = 1
+           self.in_critical_cycle = False
+       elif phase_mod < 0.54:
+           self.active_skill_stage = 2
+           self.in_critical_cycle = False
+       elif phase_mod < 0.72:
+           self.active_skill_stage = 3
+           self.in_critical_cycle = False
+       elif phase_mod < 0.90:
+           self.active_skill_stage = 4
+           self.in_critical_cycle = False
+       else:
+           self.active_skill_stage = 5
+           self.in_critical_cycle = True
+
+   def _get_continuous_state(self, target_altitude=25.0):
+       """Constructs and adaptively normalizes the continuous state vector incorporating mass & scientific terms."""
+       alt_error = (target_altitude - self.altitude) / 25.0
+       momentum_norm = np.linalg.norm(self.linear_momentum) / (self.mass * 25.0 + 1e-6)
+       energy_norm = np.arcsinh(self.hamiltonian_energy / (self.mass * self.g * 10.0 + 1e-6))
+
+       raw_state = np.array(
+           [
+               self.altitude / 50.0,
+               alt_error,
+               self.vz / 15.0,
+               self.vx / 35.0,
+               self.omega / 250.0,
+               self.battery_soc,
+               self.thermal_load,
+               self.zeta,
+               momentum_norm,
+               energy_norm * np.cos(self.corner_angle) + self.sw_ne_progress * np.sin(self.corner_angle),
+           ],
+           dtype=np.float64,
+       )
+
+       # Online Welford/EMA feature scaling (unbounded input domain mapped smoothly via tanh)
+       alpha_norm = 0.02
+       self.state_mean = (1.0 - alpha_norm) * self.state_mean + alpha_norm * raw_state
+       diff = raw_state - self.state_mean
+       self.state_var = (1.0 - alpha_norm) * self.state_var + alpha_norm * (diff**2)
+       normalized_state = np.tanh(diff / (np.sqrt(self.state_var) + 1e-5))
+       return normalized_state
+
+   def _forward_actor(self, state):
+       """Continuous neural policy network using tanh activations."""
+       h = np.tanh(state @ self.w1_actor + self.b1_actor)
+       action = np.tanh(h @ self.w2_actor + self.b2_actor)
+       return action, h
+
+   def _forward_critic(self, state):
+       """Continuous neural value approximator using tanh hidden layer."""
+       h = np.tanh(state @ self.w1_critic + self.b1_critic)
+       value = float((h @ self.w2_critic + self.b2_critic)[0])
+       return value, h
+
+   def select_action(self, state):
+       """Samples continuous control actions without hard output clamping."""
+       mean_action, _ = self._forward_actor(state)
+       damped_sigma = self.exploration_sigma * (1.0 - 0.5 * np.tanh(self.zeta))
+       noise = np.random.normal(0.0, max(1e-4, damped_sigma), size=self.action_dim)
+       return mean_action + noise
+
+   def _compute_inertia_and_kinetic_coupling(self):
+       """
+       Computes moment of inertia I = m * (r / phi_dyn)^2 and frequency-coupled
+       rotational kinetic term: (w = 2*pi*f) * m * r^2 * (w = 2*pi*f).
+       """
+       self.omega = 2.0 * PI * self.freq
+       base_mr2 = self.mass * (self.radius**2)
+       scaled_inertia = base_mr2 / (self.dynamic_phi**2)
+       rotational_kinetic_factor = self.omega * base_mr2 * self.omega
+       return scaled_inertia, rotational_kinetic_factor
+
+   @staticmethod
+   def _so2_exp_map(theta):
+       """Exponential map exp: so(2) -> SO(2) mapping skew-symmetric generator to 2D rotation group."""
+       c, s = np.cos(theta), np.sin(theta)
+       return np.array([[c, -s], [s, c]], dtype=np.float64)
+
+   def _compute_seismic_haptic_and_quant_bridge(self, net_reward, inertia, torsion_torque, dt):
+       """
+       Uses the 1.5x base scaling factor as the singular bridge translating mass-coupled
+       net_reward and Hamiltonian energy fluctuations into:
+         1) Seismic & Haptic Dynamics: parallax, jitter, buffer, stutter, shake, vibration, quake
+         2) Quantitative Interaction Metrics: crit%, repel, and absorb (unbounded magnitudes)
+       """
+       bridge_energy = net_reward * self.bridge_scale
+       damping = np.tanh(self.zeta)
+       mass_inertia_ratio = self.mass / (inertia + 1e-8)
+
+       # 1. Haptic & Seismic Wave Dynamics (Mass & Inertia Coupled)
+       vibration = abs(np.sin(self.omega * dt * self.dynamic_phi)) * bridge_energy * 0.15
+       jitter = abs(self.az - self.ax) * (self.bridge_scale / (1.0 + damping)) * 0.05
+       shake = (abs(torsion_torque) / (inertia + 1e-8)) * 0.002 * bridge_energy
+       parallax = np.sin(self.corner_angle) * (self.vx / (abs(self.altitude) + 1.0)) * self.bridge_scale
+
+       # Shift rolling haptic buffer and compute buffer saturation & stutter
+       self.haptic_buffer = np.roll(self.haptic_buffer, 1)
+       self.haptic_buffer[0] = vibration + jitter + shake
+       buffer_load = float(np.mean(self.haptic_buffer))
+       stutter = float(np.std(self.haptic_buffer)) * (1.0 - 0.4 * damping)
+
+       # Seismic quake magnitude scaled by mass-coupled Hamiltonian wave intensity
+       quake = max(
+           0.0,
+           (bridge_energy * (1.0 + stutter) - self.bridge_scale)
+           * (self.dynamic_psi / PI)
+           * np.log1p(mass_inertia_ratio),
+       )
+
+       # 2. Quantitative Features: crit%, repel, absorb (unconstrained)
+       crit_boost = 1.35 if self.in_critical_cycle else 1.0
+       crit_pct = float(
+           np.tanh((bridge_energy * crit_boost * abs(np.cos(self.corner_angle))) / self.dynamic_phi) * 100.0
+       )
+       # Repel: outward restorative impulse scaled by mass & momentum
+       repel = float(
+           self.bridge_scale
+           * self.mass
+           * np.exp(-self.thermal_load)
+           * (1.0 + shake)
+           * np.sin(self.dynamic_psi)
+       )
+       # Absorb: structural & thermodynamic absorption capacity governed by zeta damping and Helmholtz energy
+       absorb = float(
+           self.bridge_scale
+           * damping
+           * (abs(self.helmholtz_free_energy) / (self.mass * self.g + 1.0))
+       )
+
+       return {
+           "bridge_potential": bridge_energy,
+           "parallax": parallax,
+           "jitter": jitter,
+           "buffer": buffer_load,
+           "stutter": stutter,
+           "shake": shake,
+           "vibration": vibration,
+           "quake": quake,
+           "crit_pct": crit_pct,
+           "repel": repel,
+           "absorb": absorb,
+       }
+
+   def _auto_equalize_and_scale_dynamics(self, power_variants, td_error, alt_error, vz):
+       """
+       Abstract Algebraic & Continuous ADL Optimizer (Unbound Magnitudes):
+       - Evolves Lie-algebraic log/exp EMAs on (R_{>0})^4 and SO(2) rotational phase manifold
+       - Modulates structural damping factor zeta via tanh without upper/lower bounds
+       - Scales c1..c4 dynamically with mass-coupled energy density without sum or range constraints
+       """
+       beta = 0.08
+
+       # 1. Lie Group (R_{>0})^4 -> Lie Algebra R^4 Logarithmic EMA & Inverse Square-Root Homomorphism
+       abs_powers = np.abs(power_variants) + 1e-8
+       log_powers = np.log(abs_powers)
+       self.log_power_ema = (1.0 - beta) * self.log_power_ema + beta * log_powers
+       self.power_ema = np.exp(self.log_power_ema)
+
+       lie_inv_sqrt = np.exp(-0.5 * self.log_power_ema)
+       base_equalized = lie_inv_sqrt / np.sum(lie_inv_sqrt)
+
+       # Incorporate mass-specific kinetic & potential magnitude into dataset scale EMA
+       mass_energy_scale = np.linalg.norm(abs_powers) * (1.0 + self.hamiltonian_energy / (self.mass * 100.0 + 1.0))
+       self.dataset_scale_ema = float(
+           np.exp((1.0 - beta) * np.log(self.dataset_scale_ema + 1e-8) + beta * np.log(mass_energy_scale + 1e-8))
+       )
+       self.td_error_ema = (1.0 - beta) * self.td_error_ema + beta * abs(td_error)
+
+       # Unconstrained logarithmic-exponential dataset gain scaled by SW-NE progression
+       ramp_gain = 1.0 + 0.35 * self.sw_ne_progress * (1.25 if self.in_critical_cycle else 1.0)
+       dataset_harmonic_gain = (self.dynamic_phi / PI) * np.log1p(self.dataset_scale_ema) * ramp_gain
+       target_weights = base_equalized * dataset_harmonic_gain
+
+       log_w = np.log(np.maximum(self.weights, 1e-12))
+       log_target = np.log(np.maximum(target_weights, 1e-12))
+       self.weights = np.exp((1.0 - beta) * log_w + beta * log_target)
+
+       # 2. Unbounded Zeta Structural Damping Modulation via tanh
+       trajectory_stress = abs(vz) * 0.25 + abs(alt_error) * 0.15 + self.thermal_load * 0.8
+       zeta_modulation = np.tanh(trajectory_stress - 0.5)
+       self.zeta = float(0.707 + 0.55 * zeta_modulation)
+
+       # 3. SO(2) Lie Group Phase Evolution for Dynamic Geometric Constants (psi, phi)
+       phase_generator = np.tanh(td_error / (self.td_error_ema + 1e-6)) * (PI / (self.dynamic_phi**3))
+       rot_step = self._so2_exp_map(phase_generator * np.cos(self.step_count / PHI))
+       self.so2_phase_matrix = self.so2_phase_matrix @ rot_step
+       so2_angle = float(np.arctan2(self.so2_phase_matrix[1, 0], self.so2_phase_matrix[0, 0]))
+
+       self.dynamic_psi = GOLDEN_ANGLE + 0.15 * so2_angle
+       self.dynamic_phi = PHI * (1.0 + 0.05 * np.sin(self.dynamic_psi))
+
+       # Smooth exploration decay (partially re-energized during Critical Cycle)
+       if self.in_critical_cycle:
+           self.exploration_sigma = max(0.04, self.exploration_sigma * 0.9995)
+       else:
+           self.exploration_sigma = max(0.015, self.exploration_sigma * 0.999)
+
+   def step_physics_and_learn(self, action, dt=0.05, target_altitude=25.0):
+       """
+       Executes one computation step of the unbound physics + neural ADL engine:
+       - Automatically triggers self-reset when computation_count reaches reset_horizon
+       - Computes mass-coupled forces, Reynolds fluid dynamics, Vis-Viva gravitational potential,
+         Lagrangian action, Hamiltonian energy, Shannon entropy, and Helmholtz free energy
+       - Updates continuous neural actor & critic networks with unbounded 1.5x base learning rate
+       """
+       # Autonomous Computation-Triggered Self-Reset Check
+       did_self_reset = False
+       if self.computation_count > 0 and (self.computation_count % self.reset_horizon == 0):
+           self.reset_cycle_count += 1
+           self.reset_state()
+           did_self_reset = True
+
+       self.step_count += 1
+       self.computation_count += 1
+       self._advance_sw_to_ne_curriculum()
+       state = self._get_continuous_state(target_altitude)
+
+       # Continuous control mapping modulated by structural damping zeta & skill stage (no hard clips)
+       damping_factor = np.tanh(self.zeta)
+       skill_authority = 0.75 + 0.08 * self.active_skill_stage
+       df = float(action[0]) * 3.0 * skill_authority * (1.15 - 0.35 * damping_factor)
+       pitch = 0.24 + float(action[1]) * 0.16 * skill_authority
+
+       # Update rotational frequency and angular velocity (w = 2*pi*f) without artificial clamps
+       prev_omega = self.omega
+       self.freq = max(0.1, self.freq + df)
+       inertia, rot_kinetic = self._compute_inertia_and_kinetic_coupling()
+       self.alpha_ang = (self.omega - prev_omega) / dt
+
+       # --- Integrated Mass-Coupled Forces & Aerodynamics ---
+       # 1. Torsion & Torque
+       torsion_coupling = 1.0 if self.active_skill_stage >= 1 else 0.45
+       self.twist_angle = (
+           0.85 * self.twist_angle
+           + 0.15 * (inertia * abs(self.alpha_ang) / (self.torsional_stiffness + 1e-8))
+       ) * (1.0 - 0.15 * damping_factor)
+       torsion_torque = self.torsional_stiffness * self.twist_angle * torsion_coupling
+       net_torque = inertia * self.alpha_ang + torsion_torque * np.sin(self.dynamic_psi)
+
+       # 2. Reynolds Number & Viscous-Modified Aerodynamic Lift & Drag
+       total_speed = np.hypot(self.vx, self.vz) + 0.1 * self.omega * self.radius
+       self.reynolds_number = (self.rho * max(1e-4, total_speed) * self.characteristic_length) / self.dynamic_viscosity
+       reynolds_efficiency = 1.0 - 1.328 / np.sqrt(max(1.0, self.reynolds_number))  # Blasius boundary layer scaling
+
+       lift_coupling = 1.0 if self.active_skill_stage >= 2 else 0.65
+       cl = 1.15 * lift_coupling * reynolds_efficiency * np.sin(pitch + self.dynamic_psi / (2.0 * PI))
+       lift = 0.5 * self.rho * (total_speed**2) * self.wing_area * cl
+
+       # Skin-friction drag coefficient Cf = 1.328 / sqrt(Re)
+       cf_drag = 1.328 / np.sqrt(max(1.0, self.reynolds_number))
+       aero_drag = 0.5 * self.rho * (self.vx**2) * self.wing_area * (0.12 + cf_drag)
+
+       # 3. Altitude-Varying Newtonian Gravity: g(z) = G * M_earth / (R_earth + z)^2
+       r_orbital = max(R_EARTH * 0.5, R_EARTH + self.altitude)
+       local_gravity = (G_NEWTON * M_EARTH) / (r_orbital**2)
+       gravity_force = self.mass * local_gravity
+
+       # 4. Rotational Thrust (coupled to (2*pi*f)^2 * m * r^2)
+       thrust = 0.018 * (rot_kinetic / (self.radius + 1e-8)) * np.cos(pitch / self.dynamic_phi)
+
+       # --- Unbounded Zeta-Modulated Accelerations & Continuous Velocities ---
+       zeta_drag = 2.0 * damping_factor * np.sqrt(self.mass * local_gravity) * self.vz * 0.15
+       f_vertical = lift * np.cos(pitch) + thrust * np.sin(pitch) - gravity_force - zeta_drag
+       f_horizontal = thrust * np.cos(pitch) - aero_drag
+
+       self.az = f_vertical / self.mass
+       self.ax = f_horizontal / self.mass
+
+       self.vz = self.vz + self.az * dt
+       self.vx = self.vx + self.ax * dt
+       self.altitude = self.altitude + self.vz * dt
+
+       # --- Core Scientific Quantities: Momentum, Lagrangian, Hamiltonian, Entropy, Helmholtz ---
+       self.linear_momentum = np.array([self.mass * self.vx, self.mass * self.vz], dtype=np.float64)
+       self.angular_momentum = inertia * self.omega
+
+       # Relativistic Lorentz-like kinetic factor for ultra-high speed regimes (c = 299792458 m/s)
+       c_light = 299792458.0
+       beta_sq = min(0.999999, (self.vx**2 + self.vz**2) / (c_light**2))
+       lorentz_gamma = 1.0 / np.sqrt(1.0 - beta_sq)
+
+       self.ke_translational = 0.5 * self.mass * (self.vx**2 + self.vz**2) * lorentz_gamma
+       self.ke_rotational = 0.5 * inertia * (self.omega**2)
+       self.pe_gravitational = G_NEWTON * M_EARTH * self.mass * (
+           (1.0 / R_EARTH) - (1.0 / r_orbital)
+       )
+       self.pe_torsional = 0.5 * self.torsional_stiffness * (self.twist_angle**2)
+
+       # Hamiltonian (H = T + V) and Lagrangian (L = T - V)
+       total_kinetic = self.ke_translational + self.ke_rotational
+       total_potential = self.pe_gravitational + self.pe_torsional
+       self.hamiltonian_energy = total_kinetic + total_potential
+       self.lagrangian_action = total_kinetic - total_potential
+
+       # --- Scaled Power Variants (Lie-Algebraic c1..c4) ---
+       p_torque_torsion = abs(net_torque * self.omega) * (self.dynamic_psi / PI)
+       p_lift = (abs(lift) ** 1.5) / np.sqrt(2.0 * self.rho * self.wing_area) * self.dynamic_phi
+       p_gravity = abs(gravity_force * self.vz)
+       p_thrust = (thrust * total_speed) * (2.0 * PI / self.dynamic_psi)
+
+       raw_powers = np.array([p_torque_torsion, p_lift, p_gravity, p_thrust])
+       harmonic_weighted_power = np.dot(self.weights, raw_powers)
+
+       # Shannon Information Entropy across normalized power distribution & Helmholtz Free Energy
+       p_dist = (raw_powers + 1e-12) / np.sum(raw_powers + 1e-12)
+       shannon_entropy = float(-np.sum(p_dist * np.log(p_dist)))
+       self.temperature_kelvin = 293.15 + 85.0 * self.thermal_load
+       # F = H - T * S_macro (scaled thermodynamic free energy)
+       self.helmholtz_free_energy = self.hamiltonian_energy - (
+           self.temperature_kelvin * shannon_entropy * self.mass
+       )
+
+       # --- Unbounded Thermodynamic & Battery Modulation ---
+       thermal_efficiency = max(0.1, 1.0 - 0.22 * np.tanh(self.thermal_load) * (1.0 - 0.2 * damping_factor))
+       energy_draw = (harmonic_weighted_power * dt) / (22000.0 * self.mass * thermal_efficiency)
+       regenerative_harvest = 0.0012 * np.tanh(self.ke_rotational / (200.0 * self.mass)) * dt
+       self.battery_soc = max(0.0, self.battery_soc - energy_draw + regenerative_harvest)
+
+       heat_gen = (0.00014 * harmonic_weighted_power * dt) / max(0.1, self.mass)
+       heat_cool = 0.022 * (1.0 + 0.08 * abs(self.vx) + 0.25 * damping_factor) * self.thermal_load * dt
+       self.thermal_load = max(0.0, self.thermal_load + heat_gen - heat_cool)
+
+       # --- 1.5x Bridge-Scaled Net Reward Function ---
+       alt_error = target_altitude - self.altitude
+       altitude_alignment = np.exp(-abs(alt_error) / 10.0)
+       velocity_stability = np.exp(-abs(self.vz) / (4.0 * max(0.3, damping_factor)))
+       system_vitality = max(0.05, self.battery_soc) * np.exp(-0.45 * self.thermal_load)
+
+       harmonic_scale = (self.dynamic_psi / PI) * (
+           1.0 + np.tanh(np.dot(self.weights, raw_powers / (self.power_ema + 1e-8)))
+       )
+       cycle_multiplier = (1.0 + 0.25 * np.sin(self.corner_angle + PI / 2.0)) * (
+           1.25 if self.in_critical_cycle else 1.0
+       )
+       net_reward = (
+           (altitude_alignment + 0.5 * velocity_stability)
+           * system_vitality
+           * harmonic_scale
+           * cycle_multiplier
+           * self.bridge_scale
+       )
+
+       # --- Seismic, Haptic & Quantitative Interaction Bridge ---
+       bridge_metrics = self._compute_seismic_haptic_and_quant_bridge(net_reward, inertia, torsion_torque, dt)
+
+       # --- Continuous Neural Actor-Critic ADL Update (Unbounded 1.5x Base LR) ---
+       next_state = self._get_continuous_state(target_altitude)
+       v_curr, h_critic = self._forward_critic(state)
+       v_next, _ = self._forward_critic(next_state)
+
+       nominal_inertia = self.mass * (self.radius**2)
+       inertia_learning_ratio = nominal_inertia / (inertia + 1e-8)
+       curriculum_lr_gain = (0.85 + 0.35 * self.sw_ne_progress) * (1.2 if self.in_critical_cycle else 1.0)
+       effective_lr = (
+           self.base_lr
+           * curriculum_lr_gain
+           * (inertia_learning_ratio / self.dynamic_phi)
+           * (0.8 + 0.4 * damping_factor)
+       )
+
+       td_error = net_reward + self.gamma * v_next - v_curr
+       effective_td = np.tanh(td_error) * 5.0
+
+       # Update Critic Network
+       grad_w2_c = np.outer(h_critic, [effective_td])
+       grad_b2_c = np.array([effective_td])
+       dh_c = (effective_td * self.w2_critic.flatten()) * (1.0 - h_critic**2)
+       grad_w1_c = np.outer(state, dh_c)
+       grad_b1_c = dh_c
+
+       self.w2_critic += effective_lr * 0.25 * grad_w2_c
+       self.b2_critic += effective_lr * 0.25 * grad_b2_c
+       self.w1_critic += effective_lr * 0.25 * grad_w1_c
+       self.b1_critic += effective_lr * 0.25 * grad_b1_c
+
+       # Update Actor Network
+       mean_act, h_actor = self._forward_actor(state)
+       act_diff = action - mean_act
+       policy_signal = effective_td * act_diff * (1.0 - mean_act**2)
+
+       grad_w2_a = np.outer(h_actor, policy_signal)
+       grad_b2_a = policy_signal
+       dh_a = (self.w2_actor @ policy_signal) * (1.0 - h_actor**2)
+       grad_w1_a = np.outer(state, dh_a)
+       grad_b1_a = dh_a
+
+       self.w2_actor += effective_lr * 0.15 * grad_w2_a
+       self.b2_actor += effective_lr * 0.15 * grad_b2_a
+       self.w1_actor += effective_lr * 0.15 * grad_w1_a
+       self.b1_actor += effective_lr * 0.15 * grad_b1_a
+
+       # Auto-equalize via Lie-group exp/log maps, dynamically scale c1..c4, and modulate zeta
+       self._auto_equalize_and_scale_dynamics(raw_powers, td_error, alt_error, self.vz)
+
+       metrics = {
+           "computation_count": self.computation_count,
+           "reset_cycle_count": self.reset_cycle_count,
+           "did_self_reset": did_self_reset,
+           "skill_stage": self.skill_registry[self.active_skill_stage],
+           "critical_cycle": self.in_critical_cycle,
+           "sw_ne_progress": self.sw_ne_progress,
+           "corner_angle_deg": float(np.degrees(self.corner_angle)),
+           "altitude": self.altitude,
+           "omega": self.omega,
+           "reynolds_number": float(self.reynolds_number),
+           "linear_momentum": float(np.linalg.norm(self.linear_momentum)),
+           "angular_momentum": float(self.angular_momentum),
+           "ke_translational": float(self.ke_translational),
+           "ke_rotational": float(self.ke_rotational),
+           "pe_gravitational": float(self.pe_gravitational),
+           "pe_torsional": float(self.pe_torsional),
+           "hamiltonian_energy": float(self.hamiltonian_energy),
+           "lagrangian_action": float(self.lagrangian_action),
+           "helmholtz_free_energy": float(self.helmholtz_free_energy),
+           "shannon_entropy": shannon_entropy,
+           "weights_c1_c4": self.weights.copy(),
+           "zeta": self.zeta,
+           "net_reward": net_reward,
+           "effective_lr": effective_lr,
+           **bridge_metrics,
+       }
+       return next_state, net_reward, metrics
+
+   def run_autonomous_stream(self, max_computations=None):
+       """
+       Runs an open-ended computation stream where the engine autonomously resets its
+       physical state every `reset_horizon` computations while retaining learned neural weights.
+       """
+       state = self._get_continuous_state()
+       while max_computations is None or self.computation_count < max_computations:
+           action = self.select_action(state)
+           state, reward, info = self.step_physics_and_learn(action)
+           yield info
+
+
+if __name__ == "__main__":
+   # Example invocation: engine autonomously self-resets every `reset_horizon=400` computations
+   agent = ContinuousNeuralGeometricLearner(mass=4.2, base_lr=1.5, reset_horizon=400)
+   for info in agent.run_autonomous_stream(max_computations=1000):
+       if info["did_self_reset"] or info["computation_count"] % 200 == 0:
+           print(
+               f"Comp {info['computation_count']:04d} (Reset #{info['reset_cycle_count']}) | "
+               f"{info['skill_stage']:<42} | H: {info['hamiltonian_energy']:8.2f}J | "
+               f"L: {info['lagrangian_action']:8.2f}J | F_helm: {info['helmholtz_free_energy']:8.2f}J | "
+               f"Re: {info['reynolds_number']:.2e} | Quake: {info['quake']:4.2f}"
+           )

@@ -1,0 +1,34 @@
+{
+  "name": "Azazel Sovereign Seal - Kali Dragon Defense Layer",
+  "versions": {
+    "attack": "15",
+    "navigator": "4.5",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "MITRE ATT&CK Navigator profile integrated with Azazel profile.json, Kali Linux polyglot coverage, and DragoniOS Zero-Trust Air Gap countermeasures.",
+  "filters": {
+    "platforms": ["macOS", "Linux", "Network", "Containers"]
+  },
+  "sorting": 3,
+  "layout": {
+    "layout": "side",
+    "aggregateFunction": "average",
+    "showID": true,
+    "showName": true
+  },
+  "hideDisabled": false,
+  "techniques": [
+    { "techniqueID": "T1595", "tactic": "reconnaissance", "score": 85, "color": "#06b6d4", "comment": "Kali nmap/masscan mapping mitigated by Zero-Trust pf drop" },
+    { "techniqueID": "T1059", "tactic": "execution", "score": 95, "color": "#10b981", "comment": "Polyglot shell/python execution confined inside Pandora APFS Crypt" },
+    { "techniqueID": "T1027", "tactic": "defense-evasion", "score": 80, "color": "#a855f7", "comment": "ZWJ 16->12-bit cryptencoding and Kali polyglot obfuscation audit" },
+    { "techniqueID": "T1041", "tactic": "exfiltration", "score": 100, "color": "#ef4444", "comment": "Blocked by Air Gap pf.conf.nexus deny-all & flow-divert killswitch" },
+    { "techniqueID": "T1071", "tactic": "command-and-control", "score": 90, "color": "#f59e0b", "comment": "C2 channels severed; only Tumbler-attested HTTPS 443 allowed" },
+    { "techniqueID": "T1557", "tactic": "credential-access", "score": 88, "color": "#06b6d4", "comment": "Responder/mDNS poisoning prevented via Zero Host Config Trust" }
+  ],
+  "gradient": {
+    "colors": ["#0f172a", "#06b6d4", "#10b981"],
+    "minValue": 0,
+    "maxValue": 100
+  }
+}

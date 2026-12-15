@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaia Holy Trio Boot Interface</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            color: #fff;
+        }
+        
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        #ui-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        
+        .os-selector {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            pointer-events: auto;
+        }
+        
+        .os-option {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .os-option:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .os-option.selected {
+            border-color: #64ffda;
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.5);
+        }
+        
+        .os-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+        }
+        
+        .os-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .os-description {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            text-align: center;
+            padding: 0 1rem;
+        }
+        
+        .boot-button {
+            background: linear-gradient(45deg, #64ffda, #0891b2);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            font-weight: bold;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            align-self: center;
+        }
+        
+        .boot-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.5);
+        }
+        
+        .system-info {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 1rem;
+            border-radius: 10px;
+            max-width: 300px;
+            pointer-events: auto;
+        }
+        
+        .system-info h3 {
+            margin-top: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 0.5rem;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-label {
+            opacity: 0.7;
+        }
+        
+        .info-value {
+            font-weight: bold;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-good {
+            background-color: #4ade80;
+        }
+        
+        .status-warning {
+            background-color: #facc15;
+        }
+        
+        .status-error {
+            background-color: #f87171;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1s ease;
+        }
+        
+        .loading-spinner {
+            width: 100px;
+            height: 100px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #64ffda;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 2rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .loading-progress {
+            width: 300px;
+            height: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .loading-progress-bar {
+            height: 100%;
+            background-color: #64ffda;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .loading-status {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div id="ui-container">
+        <div class="os-selector">
+            <div class="os-option" data-os="macos">
+                <img src="icons/macos.svg" alt="macOS" class="os-icon">
+                <div class="os-name">macOS</div>
+                <div class="os-description">Advanced development environment with full Apple ecosystem integration</div>
+            </div>
+            <div class="os-option" data-os="kali">
+                <img src="icons/kali.svg" alt="Kali Linux" class="os-icon">
+                <div class="os-name">Kali Linux</div>
+                <div class="os-description">Security testing and penetration tools for system hardening</div>
+            </div>
+            <div class="os-option" data-os="chromeos">
+                <img src="icons/chromeos.svg" alt="ChromeOS" class="os-icon">
+                <div class="os-name">ChromeOS</div>
+                <div class="os-description">Lightweight cloud-integrated environment for web applications</div>
+            </div>
+        </div>
+        
+        <button class="boot-button">Boot Selected System</button>
+    </div>
+    
+    <div class="system-info">
+        <h3>System Status</h3>
+        <div class="info-row">
+            <span class="info-label">Boot Mode:</span>
+            <span class="info-value">UEFI</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Secure Boot:</span>
+            <span class="info-value"><span class="status-indicator status-good"></span>Enabled</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Storage:</span>
+            <span class="info-value">412 GB (65.1 GB free)</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Memory:</span>
+            <span class="info-value">16 GB</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">DragoniOS:</span>
+            <span class="info-value"><span class="status-indicator status-good"></span>Connected</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">WebTOS:</span>
+            <span class="info-value"><span class="status-indicator status-warning"></span>Standby</span>
+        </div>
+    </div>
+    
+    <div class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Initializing Gaia Boot Environment</div>
+        <div class="loading-progress">
+            <div class="loading-progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="loading-status" id="loading-status">Loading system components...</div>
+    </div>
+
+    <script>
+        // WebGL initialization
+        const canvas = document.getElementById('canvas');
+        const gl = canvas.getContext('webgl2');
+        
+        if (!gl) {
+            alert('WebGL not supported. Please use a modern browser.');
+        }
+        
+        // Resize canvas to window size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        // Shader sources
+        const vertexShaderSource = `#version 300 es
+            precision highp float;
+            
+            in vec2 a_position;
+            
+            void main() {
+                gl_Position = vec4(a_position, 0.0, 1.0);
+            }
+        `;
+        
+        const fragmentShaderSource = `#version 300 es
+            precision highp float;
+            
+            uniform float u_time;
+            uniform vec2 u_resolution;
+            
+            out vec4 outColor;
+            
+            // Simplex noise function
+            vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+            
+            float snoise(vec2 v) {
+                const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                                    -0.577350269189626, 0.024390243902439);
+                vec2 i  = floor(v + dot(v, C.yy));
+                vec2 x0 = v -   i + dot(i, C.xx);
+                vec2 i1;
+                i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+                vec4 x12 = x0.xyxy + C.xxzz;
+                x12.xy -= i1;
+                i = mod(i, 289.0);
+                vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0))
+                + i.x + vec3(0.0, i1.x, 1.0));
+                vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy),
+                                        dot(x12.zw, x12.zw)), 0.0);
+                m = m*m;
+                m = m*m;
+                vec3 x = 2.0 * fract(p * C.www) - 1.0;
+                vec3 h = abs(x) - 0.5;
+                vec3 ox = floor(x + 0.5);
+                vec3 a0 = x - ox;
+                m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+                vec3 g;
+                g.x = a0.x * x0.x + h.x * x0.y;
+                g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+                return 130.0 * dot(m, g);
+            }
+            
+            void main() {
+                vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+                uv = uv * 2.0 - 1.0;
+                uv.x *= u_resolution.x / u_resolution.y;
+                
+                // Create flowing background
+                float time = u_time * 0.2;
+                
+                // Multiple layers of noise
+                float n1 = snoise(vec2(uv.x * 3.0 + time * 0.5, uv.y * 3.0 - time * 0.3)) * 0.5 + 0.5;
+                float n2 = snoise(vec2(uv.x * 5.0 - time * 0.2, uv.y * 5.0 + time * 0.1)) * 0.5 + 0.5;
+                float n3 = snoise(vec2(uv.x * 8.0 + time * 0.1, uv.y * 8.0 - time * 0.2)) * 0.5 + 0.5;
+                
+                // Combine noise layers
+                float finalNoise = n1 * 0.5 + n2 * 0.3 + n3 * 0.2;
+                
+                // Create color gradient
+                vec3 color1 = vec3(0.0, 0.05, 0.2); // Dark blue
+                vec3 color2 = vec3(0.0, 0.3, 0.6);  // Medium blue
+                vec3 color3 = vec3(0.0, 0.5, 0.7);  // Light blue/teal
+                
+                // Mix colors based on noise
+                vec3 color = mix(color1, color2, finalNoise);
+                color = mix(color, color3, pow(finalNoise, 3.0));
+                
+                // Add some subtle grid lines
+                float gridX = smoothstep(0.03, 0.02, abs(mod(uv.x * 20.0, 1.0) - 0.5));
+                float gridY = smoothstep(0.03, 0.02, abs(mod(uv.y * 20.0, 1.0) - 0.5));
+                float grid = max(gridX, gridY) * 0.15;
+                
+                color += grid * vec3(0.2, 0.5, 0.7);
+                
+                // Add vignette effect
+                float vignette = 1.0 - smoothstep(0.5, 1.5, length(uv));
+                color *= vignette;
+                
+                // Add pulsing glow in center
+                float pulse = (sin(u_time * 2.0) * 0.5 + 0.5) * 0.2;
+                float glow = smoothstep(0.8 + pulse, 0.0, length(uv));
+                color += glow * vec3(0.0, 0.5, 0.7) * 0.3;
+                
+                outColor = vec4(color, 1.0);
+            }
+        `;
+        
+        // Create and compile shaders
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error('Shader compilation error:', gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            
+            return shader;
+        }
+        
+        const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
+        const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
+        
+        // Create program
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+        
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error('Program linking error:', gl.getProgramInfoLog(program));
+        }
+        
+        // Get attribute and uniform locations
+        const positionAttributeLocation = gl.getAttribLocation(program, 'a_position');
+        const timeUniformLocation = gl.getUniformLocation(program, 'u_time');
+        const resolutionUniformLocation = gl.getUniformLocation(program, 'u_resolution');
+        
+        // Create position buffer
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        
+        // Full screen quad (2 triangles)
+        const positions = [
+            -1, -1,
+            1, -1,
+            -1, 1,
+            -1, 1,
+            1, -1,
+            1, 1
+        ];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+        
+        // Create vertex array object
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        
+        // Setup attributes
+        gl.enableVertexAttribArray(positionAttributeLocation);
+        gl.vertexAttribPointer(positionAttributeLocation, 2, gl.FLOAT, false, 0, 0);
+        
+        // Animation variables
+        let startTime = performance.now();
+        
+        // Render function
+        function render() {
+            const currentTime = performance.now();
+            const elapsedTime = (currentTime - startTime) / 1000; // Convert to seconds
+            
+            // Clear and set viewport
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            
+            // Use our program
+            gl.useProgram(program);
+            gl.bindVertexArray(vao);
+            
+            // Set uniforms
+            gl.uniform1f(timeUniformLocation, elapsedTime);
+            gl.uniform2f(resolutionUniformLocation, canvas.width, canvas.height);
+            
+            // Draw
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            
+            requestAnimationFrame(render);
+        }
+        
+        // Start rendering
+        render();
+        
+        // UI Interaction
+        document.querySelectorAll('.os-option').forEach(option => {
+            option.addEventListener('click', () => {
+                // Remove selected class from all options
+                document.querySelectorAll('.os-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                option.classList.add('selected');
+            });
+        });
+        
+        document.querySelector('.boot-button').addEventListener('click', () => {
+            const selectedOS = document.querySelector('.os-option.selected');
+            
+            if (selectedOS) {
+                const os = selectedOS.getAttribute('data-os');
+                console.log(`Booting ${os}...`);
+                
+                // Here you would trigger the actual boot process
+                // For now, we'll just simulate it
+                simulateBoot(os);
+            } else {
+                alert('Please select an operating system to boot.');
+            }
+        });
+        
+        // Simulate boot process
+        function simulateBoot(os) {
+            const loadingOverlay = document.querySelector('.loading-overlay');
+            const progressBar = document.getElementById('progress-bar');
+            const loadingStatus = document.getElementById('loading-status');
+            
+            loadingOverlay.style.display = 'flex';
+            
+            const bootSteps = {
+                macos: [
+                    'Initializing system...',
+                    'Loading kernel...',
+                    'Mounting APFS volumes...',
+                    'Starting macOS services...',
+                    'Launching Finder...',
+                    'Boot complete!'
+                ],
+                kali: [
+                    'Initializing system...',
+                    'Loading Linux kernel...',
+                    'Mounting ext4 filesystems...',
+                    'Starting systemd services...',
+                    'Launching desktop environment...',
+                    'Boot complete!'
+                ],
+                chromeos: [
+                    'Initializing system...',
+                    'Loading ChromeOS kernel...',
+                    'Mounting filesystems...',
+                    'Starting Chrome browser services...',
+                    'Launching Chrome shell...',
+                    'Boot complete!'
+                ]
+            };
+            
+            const steps = bootSteps[os];
+            let currentStep = 0;
+            
+            function updateProgress() {
+                const progress = (currentStep / steps.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                
+                if (currentStep < steps.length) {
+                    loadingStatus.textContent = steps[currentStep];
+                    currentStep++;
+                    
+                    if (currentStep < steps.length) {
+                        setTimeout(updateProgress, 1000);
+                    } else {
+                        // Boot complete
+                        setTimeout(() => {
+                            loadingOverlay.style.opacity = '0';
+                            setTimeout(() => {
+                                loadingOverlay.style.display = 'none';
+                                // Here you would redirect to the actual OS
+                                // For demo purposes, we'll just reload the page
+                                // window.location.href = `/${os}.html`;
+                            }, 1000);
+                        }, 1000);
+                    }
+                }
+            }
+            
+            updateProgress();
+        }
+        
+        // Simulate loading progress
+        function simulateLoading() {
+            const progressBar = document.getElementById('progress-bar');
+            const loadingStatus = document.getElementById('loading-status');
+            const loadingOverlay = document.querySelector('.loading-overlay');
+            
+            const loadingSteps = [
+                'Initializing WebGL environment...',
+                'Loading system components...',
+                'Checking hardware compatibility...',
+                'Connecting to DragoniOS...',
+                'Preparing WebTOS integration...',
+                'Scanning boot volumes...',
+                'Initializing boot interface...'
+            ];
+            
+            let currentStep = 0;
+            let progress = 0;
+            
+            function updateLoadingProgress() {
+                progress += Math.random() * 5 + 2;
+                if (progress > 100) progress = 100;
+                
+                progressBar.style.width = `${progress}%`;
+                
+                if (currentStep < loadingSteps.length) {
+                    loadingStatus.textContent = loadingSteps[currentStep];
+                    currentStep++;
+                }
+                
+                if (progress < 100) {
+                    setTimeout(updateLoadingProgress, 500);
+                } else {
+                    // Loading complete
+                    setTimeout(() => {
+                        loadingOverlay.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingOverlay.style.display = 'none';
+                        }, 1000);
+                    }, 500);
+                }
+            }
+            
+            updateLoadingProgress();
+        }
+        
+        // Start loading simulation
+        simulateLoading();
+    </script>
+</body>
+</html>
