@@ -104,8 +104,9 @@ export const googleSignIn = async (
     if (!credential?.accessToken) {
       throw new Error('Failed to get access token from Google Credentials');
     }
-    cachedAccessToken = credential.accessToken;
-    return { user: result.user, accessToken: cachedAccessToken };
+    const token = credential.accessToken;
+    cachedAccessToken = token;
+    return { user: result.user, accessToken: token };
   } catch (error) {
     console.error('Firebase/Google sign-in error:', error);
     throw error;

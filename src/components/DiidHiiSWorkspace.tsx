@@ -31,6 +31,7 @@ import {
   Orbit
 } from 'lucide-react';
 import { BiometricCameraFeed } from './BiometricCameraFeed';
+import { WebAuthnCryptPrompt } from './WebAuthnCryptPrompt';
 
 interface DiidHiiSWorkspaceProps {
   addLog: (entry: any) => void;
@@ -44,6 +45,7 @@ export const DiidHiiSWorkspace: React.FC<DiidHiiSWorkspaceProps> = ({ addLog }) 
   const [ledger, setLedger] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [webauthnPromptOpen, setWebauthnPromptOpen] = useState<boolean>(false);
 
   // Filter & Vault Management State
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -368,7 +370,7 @@ export const DiidHiiSWorkspace: React.FC<DiidHiiSWorkspaceProps> = ({ addLog }) 
 
                 <button
                   type="button"
-                  onClick={() => handleUnlock(undefined, 'webauthn')}
+                  onClick={() => setWebauthnPromptOpen(true)}
                   disabled={loading}
                   className="w-full sm:w-auto py-3 px-4 rounded-xl font-mono text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
@@ -818,6 +820,18 @@ export const DiidHiiSWorkspace: React.FC<DiidHiiSWorkspaceProps> = ({ addLog }) 
           </div>
         </div>
       )}
+      <WebAuthnCryptPrompt
+        open={webauthnPromptOpen}
+        bundleName="Pandora.sparsebundle"
+        actionLabel="Verify 1:1 DIID & Sovereign Vault"
+        defaultPassphrase={passphrase}
+        onCancel={() => setWebauthnPromptOpen(false)}
+        onGranted={(grant) => {
+          setWebauthnPromptOpen(false);
+          handleUnlock(undefined, grant.authMethod);
+        }}
+        addLog={addLog}
+      />
     </div>
   );
 };

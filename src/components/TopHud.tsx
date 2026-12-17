@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Globe, Navigation, Building2, Compass, Copy, Check, Search, AlertTriangle, Camera, Mountain, Home, Layers, ChevronDown, Satellite, Map as MapIcon, Moon, Cpu } from 'lucide-react';
+import { Globe, Navigation, Building2, Compass, Copy, Check, Search, AlertTriangle, Camera, Mountain, Home, Layers, ChevronDown, Satellite, Map as MapIcon, Moon, Cpu, Atom, Fingerprint, Orbit, ShieldCheck } from 'lucide-react';
 import { ViewMode, GlobeBaseLayer } from '../types';
 
 interface TopHudProps {
@@ -21,6 +21,14 @@ interface TopHudProps {
   onFlyHome?: () => void;
   crypticObservatoryOpen?: boolean;
   onToggleCrypticObservatory?: () => void;
+  quantumConsoleOpen?: boolean;
+  onToggleQuantumConsole?: () => void;
+  diidSentinelOpen?: boolean;
+  onToggleDiidSentinel?: () => void;
+  voidWorkspaceOpen?: boolean;
+  onToggleVoidWorkspace?: () => void;
+  crystalRootOpen?: boolean;
+  onToggleCrystalRoot?: () => void;
 }
 
 const GLOBE_BASE_LAYERS: {
@@ -72,6 +80,14 @@ export const TopHud: React.FC<TopHudProps> = ({
   onFlyHome,
   crypticObservatoryOpen,
   onToggleCrypticObservatory,
+  quantumConsoleOpen,
+  onToggleQuantumConsole,
+  diidSentinelOpen,
+  onToggleDiidSentinel,
+  voidWorkspaceOpen,
+  onToggleVoidWorkspace,
+  crystalRootOpen,
+  onToggleCrystalRoot,
 }) => {
   const [copied, setCopied] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -360,6 +376,74 @@ export const TopHud: React.FC<TopHudProps> = ({
           >
             <Cpu className="w-3.5 h-3.5" />
             <span>Cryptic Fabric</span>
+          </button>
+        )}
+
+        {/* AE.QUANTUM.GRANITE.CRYPTIC Convergence Console */}
+        {onToggleQuantumConsole && (
+          <button
+            type="button"
+            onClick={onToggleQuantumConsole}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+              quantumConsoleOpen
+                ? 'bg-indigo-600 text-white border-indigo-400'
+                : 'bg-slate-800 text-indigo-300 hover:bg-slate-700 border-indigo-700/60'
+            }`}
+            title="Open AE.QUANTUM.GRANITE.CRYPTIC Convergence 1.0 Console"
+          >
+            <Atom className="w-3.5 h-3.5" />
+            <span>Quantum</span>
+          </button>
+        )}
+
+        {/* Restored Sovereign Seal · 1:1 DIID HiiS + Biometric Camera Feed */}
+        {onToggleDiidSentinel && (
+          <button
+            type="button"
+            onClick={onToggleDiidSentinel}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+              diidSentinelOpen
+                ? 'bg-emerald-600 text-white border-emerald-400'
+                : 'bg-slate-800 text-emerald-300 hover:bg-slate-700 border-emerald-700/60'
+            }`}
+            title="Open Sovereign Seal / 1:1 DIID HiiS Workspace & Real-Time Biometric Camera Feed"
+          >
+            <Fingerprint className="w-3.5 h-3.5" />
+            <span>DIID Sentinel</span>
+          </button>
+        )}
+
+        {/* Æ VOID Morphing Engine (AE-M3) & Filesystem Galaxy */}
+        {onToggleVoidWorkspace && (
+          <button
+            type="button"
+            onClick={onToggleVoidWorkspace}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+              voidWorkspaceOpen
+                ? 'bg-sky-600 text-white border-sky-400'
+                : 'bg-slate-800 text-sky-300 hover:bg-slate-700 border-sky-700/60'
+            }`}
+            title="Open Æ VOID Morphing Engine (AE-M3), Filesystem Galaxy & OS.absorb Kernel"
+          >
+            <Orbit className="w-3.5 h-3.5" />
+            <span>Æ VOID</span>
+          </button>
+        )}
+
+        {/* AE.CRYSTAL.ROOT v1.0 Merkle Seed & Provenance Foundation */}
+        {onToggleCrystalRoot && (
+          <button
+            type="button"
+            onClick={onToggleCrystalRoot}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+              crystalRootOpen
+                ? 'bg-sky-600 text-white border-sky-400'
+                : 'bg-slate-800 text-sky-200 hover:bg-slate-700 border-sky-700/60'
+            }`}
+            title="Open AE.CRYSTAL.ROOT v1.0 — Merkle Seed, Ed25519 Signed Checkpoints & Tier 0-V Provenance"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Crystal Root</span>
           </button>
         )}
       </div>

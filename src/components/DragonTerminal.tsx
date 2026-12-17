@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Terminal as TerminalIcon, Sparkles, CornerDownLeft, Trash2, Copy, Check, Github, Shield, HardDrive, GitBranch, Star, Lock, Unlock } from 'lucide-react';
+import { Terminal as TerminalIcon, Sparkles, CornerDownLeft, Trash2, Copy, Check, Github, Shield, HardDrive, GitBranch, Star, Lock, Unlock, Fingerprint } from 'lucide-react';
 import { HostTelemetry, CryptState, CryptConfig, FirewallRule, VaultFile, GitHubRepo, GitHubCommit } from '../types/protocol';
 import { EXTRACTED_RAW_SCRIPT, EXTRACTED_PF_CONF, generateHdiutilCommand, fetchGitHubRepos, fetchRepoCommits } from '../services/sovereignProtocol';
+import { WebAuthnCryptPrompt } from './WebAuthnCryptPrompt';
+import { CryptDecryptionGrant, revokeCryptDecryptionGrant } from '../services/webauthnCrypt';
 
 interface DragonTerminalProps {
   telemetry: HostTelemetry;
@@ -34,6 +36,8 @@ export const DragonTerminal: React.FC<DragonTerminalProps> = ({
   addLog,
 }) => {
   const [activeTab, setActiveTab] = useState<'terminal' | 'github' | 'vault' | 'firewall'>('terminal');
+  const [vaultWebAuthnPromptOpen, setVaultWebAuthnPromptOpen] = useState<boolean>(false);
+  const [vaultGrant, setVaultGrant] = useState<CryptDecryptionGrant | null>(null);
   const [input, setInput] = useState<string>('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
@@ -610,22 +614,43 @@ export const DragonTerminal: React.FC<DragonTerminalProps> = ({
           <div className="flex items-center justify-between bg-slate-900/80 p-3 rounded-lg border border-slate-800">
             <div>
               <h3 className="font-bold text-white flex items-center gap-2">
-                <HardDrive className="w-4 h-4 text-cyan-400" /> Pandora.sparsebundle Encrypted Vault
+                <HardDrive className="w-4 h-4 text-cyan-400" /> {cryptConfig.bundleName}.sparsebundle Encrypted Vault
               </h3>
-              <p className="text-[11px] text-slate-400">Status: <strong className={cryptState.isMounted ? 'text-cyan-400' : 'text-amber-400'}>{cryptState.isMounted ? 'MOUNTED SECURE (/Volumes/Pandora)' : 'LOCKED'}</strong></p>
+              <p className="text-[11px] text-slate-400">
+                Status:{' '}
+                <strong className={cryptState.isMounted ? 'text-cyan-400' : 'text-amber-400'}>
+                  {cryptState.isMounted ? `MOUNTED SECURE (/Volumes/${cryptConfig.bundleName})` : 'LOCKED (WebAuthn Required)'}
+                </strong>
+                {vaultGrant && cryptState.isMounted && (
+                  <span className="ml-2 text-emerald-400">
+                    · {vaultGrant.authMethod} ({vaultGrant.receiptId})
+                  </span>
+                )}
+              </p>
             </div>
             <button
-              onClick={() => {
-                const nextMounted = !cryptState.isMounted;
-                setCryptState(p => ({ ...p, isMounted: nextMounted }));
-                setTelemetry(p => ({ ...p, cryptStatus: nextMounted ? 'MOUNTED_SECURE' : 'LOCKED' }));
+              type="button"
+              onClick={async () => {
+                if (cryptState.isMounted) {
+                  await revokeCryptDecryptionGrant(vaultGrant?.token);
+                  setVaultGrant(null);
+                  setCryptState((p) => ({ ...p, isMounted: false }));
+                  setTelemetry((p) => ({ ...p, cryptStatus: 'LOCKED' }));
+                  addLog({
+                    level: 'info',
+                    phase: 'WEBAUTHN',
+                    message: `[WEBAUTHN] ${cryptConfig.bundleName}.sparsebundle locked and decryption grant revoked.`,
+                  });
+                } else {
+                  setVaultWebAuthnPromptOpen(true);
+                }
               }}
               className={`px-3 py-1.5 rounded font-bold flex items-center gap-1.5 cursor-pointer ${
-                cryptState.isMounted ? 'bg-amber-600 hover:bg-amber-500 text-slate-950' : 'bg-cyan-600 hover:bg-cyan-500 text-white'
+                cryptState.isMounted ? 'bg-amber-600 hover:bg-amber-500 text-slate-950' : 'bg-emerald-600 hover:bg-emerald-500 text-white'
               }`}
             >
-              {cryptState.isMounted ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-              <span>{cryptState.isMounted ? 'Lock Volume' : 'Mount Volume'}</span>
+              {cryptState.isMounted ? <Lock className="w-3.5 h-3.5" /> : <Fingerprint className="w-3.5 h-3.5" />}
+              <span>{cryptState.isMounted ? 'Lock Volume' : 'Biometric Mount'}</span>
             </button>
           </div>
 
@@ -637,7 +662,7 @@ export const DragonTerminal: React.FC<DragonTerminalProps> = ({
                   <div key={f.id} className="p-3 bg-slate-900 border border-slate-800 rounded-lg flex items-center justify-between">
                     <div>
                       <span className="text-emerald-400 font-bold">{f.name}</span>
-                      <p className="text-slate-400 text-[11px] mt-0.5">{(f.size/1024).toFixed(1)} KB · updated {new Date(f.updatedAt).toLocaleTimeString()}</p>
+                      <p className="text-slate-400 text-[11px] mt-0.5">{(f.size/1024).toFixed(1)} KB · updated {new Date(f.updatedAt || f.createdAt || Date.now()).toLocaleTimeString()}</p>
                     </div>
                     <span className="px-2 py-0.5 rounded text-[10px] bg-purple-950 text-purple-300 border border-purple-800">
                       {f.classification}
@@ -687,6 +712,25 @@ export const DragonTerminal: React.FC<DragonTerminalProps> = ({
           </div>
         </div>
       )}
+      <WebAuthnCryptPrompt
+        open={vaultWebAuthnPromptOpen}
+        bundleName={`${cryptConfig.bundleName}.sparsebundle`}
+        actionLabel="Decrypt & Mount Volume"
+        defaultPassphrase={cryptConfig.passphrase}
+        onCancel={() => setVaultWebAuthnPromptOpen(false)}
+        onGranted={(grant) => {
+          setVaultGrant(grant);
+          setVaultWebAuthnPromptOpen(false);
+          setCryptState((p) => ({
+            ...p,
+            isCreated: true,
+            isMounted: true,
+            lastMountedAt: new Date().toLocaleTimeString(),
+          }));
+          setTelemetry((p) => ({ ...p, cryptStatus: 'MOUNTED_SECURE' }));
+        }}
+        addLog={addLog}
+      />
     </div>
   );
 };

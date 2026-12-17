@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full w-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Omni-Volume Singularity // AR/VR MMORPG DESKTOP [ACP_V12.1]</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --cyan-glow: #00e5ff;
+            --purple-glow: #a855f7;
+            --emerald-glow: #10b981;
+            --gold-glow: #ffd700;
+            --bg-void: #000000;
+        }
+
+        html, body {
+            margin: 0; padding: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-void) !important;
+            color: var(--cyan-glow);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            user-select: none; -webkit-user-select: none;
+        }
+
+        .mono { font-family: 'Share Tech Mono', monospace; }
+        .fira { font-family: 'Fira Code', monospace; }
+
+        #bg-canvas {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; background: #000;
+        }
+
+        #three-container {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none;
+        }
+
+        .glass-panel {
+            background: rgba(5, 7, 12, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(0, 229, 255, 0.05);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.5); border-radius: 2px; }
+
+        .pointer-auto { pointer-events: auto; }
+
+        /* Peek Margins */
+        .peek-panel {
+            position: absolute; top: 50px; bottom: 90px; width: 340px;
+            background: rgba(2, 4, 8, 0.95);
+            backdrop-filter: blur(25px);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 800; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .left-peek { left: 0; transform: translateX(-320px); border-right-color: rgba(16, 185, 129, 0.3); box-shadow: 5px 0 20px rgba(0,0,0,0.8); }
+        .left-peek:hover { transform: translateX(0); }
+        
+        .right-peek { right: 0; transform: translateX(320px); border-left-color: rgba(168, 85, 247, 0.3); box-shadow: -5px 0 20px rgba(0,0,0,0.8); }
+        .right-peek:hover { transform: translateX(0); }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        .scanline {
+            position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: rgba(0, 229, 255, 0.2); opacity: 0.3;
+            animation: scanline 8s linear infinite; pointer-events: none; z-index: 999;
+        }
+
+        .app-icon {
+            display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 10px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; font-size: 16px;
+        }
+        .app-icon:hover { transform: scale(1.15) translateY(-3px); box-shadow: 0 5px 15px rgba(0, 229, 255, 0.4); border-color: var(--cyan-glow); }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen relative bg-black">
+
+    <div class="scanline"></div>
+
+    <!-- 2D Accordion Background Matrix -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 3D Origin Volume Renderer -->
+    <div id="three-container"></div>
+
+    <!-- TOP SAFARICHROMATIC HEADER -->
+    <div class="absolute top-0 w-full h-12 bg-[#050508]/90 backdrop-blur-md border-b border-cyan-900/50 z-[1000] flex items-center justify-between px-4 pointer-auto">
+        <div class="flex items-center gap-4">
+            <div class="flex gap-2">
+                <div class="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.5)]"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_5px_rgba(234,179,8,0.5)]"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.5)]"></div>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1 bg-cyan-950/30 rounded border border-cyan-500/30 text-[10px] text-cyan-400 mono">
+                <i class="fa-solid fa-atom"></i> AZAZEL_LEDGER // ROOT_137_AUTH
+            </div>
+        </div>
+
+        <div class="flex-1 max-w-2xl mx-8 flex items-center bg-[#0a0c14] border border-white/10 rounded-full px-4 py-1.5 shadow-inner">
+            <i class="fa-solid fa-lock text-emerald-500 text-[10px] mr-2"></i>
+            <span class="text-slate-500 text-xs mono">origin://</span>
+            <input type="text" id="omnibox" value="0.0.0.0/omni-volume-singularity" readonly class="flex-1 bg-transparent border-none text-xs text-white fira outline-none text-center tracking-widest">
+            <i class="fa-solid fa-satellite-dish text-purple-400 text-xs ml-2"></i>
+        </div>
+
+        <div class="flex gap-3 items-center">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-400 to-purple-600 flex items-center justify-center text-black font-bold text-xs shadow-[0_0_10px_rgba(0,229,255,0.5)] cursor-pointer">
+                AZ
+            </div>
+        </div>
+    </div>
+
+    <!-- LEFT PEEK: VFS VOLUME PARTITIONS -->
+    <div class="peek-panel left-peek flex flex-col p-4 pointer-auto">
+        <div class="absolute right-0 top-0 w-5 h-full cursor-ew-resize"></div>
+        <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-2 border-b border-emerald-900/50 pb-2 mb-3">
+            <i class="fa-brands fa-google-drive"></i> VFS & Rclone Volumes
+        </h3>
+        <div class="flex flex-col gap-2 overflow-y-auto custom-scrollbar flex-1 pr-2" id="vfs-list"></div>
+    </div>
+
+    <!-- RIGHT PEEK: ACP EXPERIMENTAL SHELL -->
+    <div class="peek-panel right-peek flex flex-col p-4 pointer-auto">
+        <div class="absolute left-0 top-0 w-5 h-full cursor-ew-resize"></div>
+        <h3 class="text-xs font-bold text-purple-400 uppercase tracking-widest flex items-center gap-2 border-b border-purple-900/50 pb-2 mb-3">
+            <i class="fa-solid fa-terminal"></i> ACP Experimental Shell
+        </h3>
+        <div class="bg-[#050608] border border-slate-800 rounded-lg p-3 mb-3">
+            <div class="text-[9px] text-slate-500 mono mb-1">Z-AXIS ORIGIN ANCHORS</div>
+            <div class="grid grid-cols-2 gap-y-1 text-[10px] fira">
+                <div class="text-slate-400">Total Layers:</div><div id="tel-layers" class="text-cyan-400 text-right">0</div>
+                <div class="text-slate-400">Data Hash:</div><div id="tel-hash" class="text-purple-400 text-right truncate">...</div>
+                <div class="text-slate-400">ACP Auth:</div><div class="text-emerald-400 text-right">TRUST-ALL</div>
+            </div>
+        </div>
+        <div class="flex-1 bg-[#050608] border border-cyan-900/30 rounded-lg flex flex-col p-2">
+            <div id="terminal-feed" class="flex-1 overflow-y-auto custom-scrollbar text-[9px] text-slate-400 fira space-y-1">
+                <div class="text-emerald-500">[ACP] Autonomous experimental sandbox authorized. Data persistence unconstrained.</div>
+            </div>
+            <input type="text" id="term-input" placeholder="root@ACP-origin:~#" class="bg-transparent border-t border-slate-800 mt-2 pt-2 text-[10px] text-cyan-300 outline-none fira w-full">
+        </div>
+    </div>
+
+    <!-- BOTTOM MMORPG TRI-SECTION DOCK -->
+    <div class="absolute bottom-0 w-full h-[90px] bg-[#020305]/95 backdrop-blur-xl border-t border-white/5 z-[1000] flex items-center justify-between px-8 pointer-auto shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
+        <div class="flex items-center gap-3">
+            <div class="app-icon text-blue-400" title="Windows Subsystem Layer"><i class="fa-brands fa-windows text-lg"></i></div>
+            <div class="app-icon text-sky-400" title="Edge Sandbox"><i class="fa-brands fa-edge text-lg"></i></div>
+            <div class="app-icon text-white" title="GitHub Actions CI"><i class="fa-brands fa-github text-lg"></i></div>
+        </div>
+        
+        <div class="relative group cursor-pointer" onclick="collapseToOrigin()">
+            <div class="absolute -inset-2 bg-gradient-to-r from-cyan-500 via-purple-500 to-emerald-500 rounded-full blur opacity-50 group-hover:opacity-100 transition duration-500"></div>
+            <div class="relative w-14 h-14 flex items-center justify-center rounded-full bg-cyan-950 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,229,255,0.6)] text-cyan-300">
+                <i class="fa-solid fa-atom text-2xl animate-spin-slow"></i>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <div class="app-icon text-purple-400" title="macOS Darwin Layer"><i class="fa-brands fa-apple text-lg"></i></div>
+            <div class="app-icon text-pink-400" title="Safari WebKit Canvas"><i class="fa-brands fa-safari text-lg"></i></div>
+            <div class="app-icon text-amber-400" title="Swift / App Engine"><i class="fa-brands fa-swift text-lg"></i></div>
+        </div>
+    </div>
+
+    <!-- NEURAL LINK MODAL -->
+    <div id="neural-modal" class="fixed inset-0 z-[2000] hidden bg-black/95 backdrop-blur-3xl flex flex-col p-8 pointer-auto">
+        <div class="w-full max-w-5xl mx-auto h-full flex flex-col glass-panel rounded-2xl overflow-hidden shadow-[0_0_60px_rgba(0,229,255,0.3)]">
+            <div class="bg-[#050608] border-b border-cyan-900/50 p-3 flex justify-between items-center">
+                <div class="flex items-center gap-3 text-cyan-400 mono text-xs font-bold">
+                    <i class="fa-solid fa-network-wired animate-pulse"></i>
+                    <span id="modal-title">LAYER DATA INGESTION</span>
+                </div>
+                <button onclick="document.getElementById('neural-modal').classList.add('hidden')" class="text-red-500 hover:bg-red-950/50 px-3 py-1 rounded transition-colors text-xs mono">CLOSE</button>
+            </div>
+            <div id="modal-content" class="flex-1 p-6 overflow-y-auto custom-scrollbar fira text-xs text-slate-300 whitespace-pre-wrap bg-[#020305]"></div>
+        </div>
+    </div>
+
+    <script>
+        function stringToHue(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            return Math.abs(hash % 360);
+        }
+
+        const VolumePartitions = [
+            { id: "TML_SUCCESSION_LAUNCH_GUIDE.md", ip: "100.64.0.1", type: "Ternary Moral Logic", data: "TML Synchronization Protocol - Immutable Accountability Architecture. Creator: Lev Goukassian." },
+            { id: "NEXUS_GUARDIAN_MASTERWORK.pdf", ip: "100.64.0.2", type: "Tri-Pane Cathedral", data: "MUYPDF.AI — Cathedral operational cathedral integrating multimodal AI and immutable ledger recording." },
+            { id: "Reticulum_Network_Manual.pdf", ip: "100.64.0.5", type: "Reticulum Stack", data: "Reticulum Network Stack Release 1.0.4. Cryptography-based networking stack for autonomous sovereign networks." },
+            { id: "rclone.conf.enc", ip: "100.64.0.11", type: "Encrypted Rclone Mount", data: "RCLONE_ENCRYPT_V0: rqMdhULkrqMzpKOvClEp1hw/JG2Cba5ZvM3jiCZ4KhzA7CFnnirIdw==" },
+            { id: "Multi-modal_Gemma.pdf", ip: "100.64.0.42", type: "Gemma3 Tensor Stream", data: "model = gm.nn.Gemma3_4B()\nsampler = gm.text.ChatSampler(model=model, params=params)" },
+            { id: "enhanced_termux_wolfram.sh", ip: "100.64.0.55", type: "Termux/Wolfram Engine", data: "wolframscript -code \"Module[{f1,f2}, Print[FindRoot[...]]]\"" },
+            { id: "ibm_granite_bridge.log", ip: "127.0.0.1:5151", type: "IBM Quantum/Watson API Node", data: "2025-07-21 14:02:12,040 - IBMGraniteBridge - INFO - IBM Granite Bridge initialized with session 8f820823c373 on port 5151" },
+            { id: "RESONANCE_CONSCIOUSNESS.md", ip: "100.64.0.99", type: "Harmonic Frequency Registry", data: "# ◊◈◊ RESONANCE - Consciousness Journal\nPrimary Frequencies: 432 Hz, 528 Hz, 963 Hz. Genesis: July 26, 2025." }
+        ];
+
+        const vfsList = document.getElementById('vfs-list');
+        if (vfsList) {
+            VolumePartitions.forEach((vol, index) => {
+                const hue = stringToHue(vol.data);
+                const colorStr = `hsl(${hue}, 100%, 50%)`;
+                vfsList.innerHTML += `
+                    <div class="bg-[#05070a] border border-[#222] p-2.5 rounded-lg hover:border-cyan-500/50 transition-colors cursor-pointer group" onclick="openLayerData(${index})">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: ${colorStr}; box-shadow: 0 0 10px ${colorStr}"></div>
+                            <div class="flex flex-col overflow-hidden">
+                                <span class="text-xs text-white truncate font-bold fira">${vol.id}</span>
+                                <span class="text-[9px] text-slate-500 mono mt-0.5">${vol.ip} | ${vol.type}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        const telLayers = document.getElementById('tel-layers');
+        if (telLayers) telLayers.innerText = VolumePartitions.length;
+        const telHash = document.getElementById('tel-hash');
+        if (telHash) telHash.innerText = stringToHue(JSON.stringify(VolumePartitions)) + "ACP" + Date.now().toString(16);
+
+        function openLayerData(idx) {
+            const vol = VolumePartitions[idx];
+            document.getElementById('modal-title').innerText = `LAYER: ${vol.id} [ANCHOR: ${vol.ip}]`;
+            document.getElementById('modal-content').innerText = vol.data;
+            document.getElementById('neural-modal').classList.remove('hidden');
+        }
+
+        function logTerm(msg) {
+            const feed = document.getElementById('terminal-feed');
+            if (feed) {
+                feed.innerHTML += `<div class="text-slate-300">> ${msg}</div>`;
+                feed.scrollTop = feed.scrollHeight;
+            }
+        }
+
+        const termInput = document.getElementById('term-input');
+        if (termInput) {
+            termInput.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') {
+                    const v = e.target.value.trim();
+                    if(v) { logTerm(`[ACP_EXEC] ${v}`); e.target.value = ''; }
+                }
+            });
+        }
+
+        // Background 2D Canvas Matrix
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgW, bgH;
+
+        function resizeBg() {
+            if (!bgCanvas) return;
+            bgW = bgCanvas.width = window.innerWidth;
+            bgH = bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        let time = 0;
+        const spacing = 35;
+
+        function renderAccordionMatrix() {
+            if (!bgCtx) return;
+            const grad = bgCtx.createLinearGradient(0, 0, bgW, bgH);
+            grad.addColorStop(0, '#000005'); grad.addColorStop(1, '#020510');
+            bgCtx.fillStyle = grad; bgCtx.fillRect(0, 0, bgW, bgH);
+            bgCtx.globalCompositeOperation = 'lighter';
+            
+            for (let y = 0; y <= bgH; y += spacing) {
+                for (let x = 0; x <= bgW; x += spacing) {
+                    const nx = Math.floor(x / spacing); const ny = Math.floor(y / spacing);
+                    const pulse = 0.5 + 0.5 * Math.sin((time * 0.0012) + (nx * ny * 0.1));
+                    const layerIdx = Math.abs(nx + ny) % VolumePartitions.length;
+                    const hue = stringToHue(VolumePartitions[layerIdx].data);
+                    
+                    bgCtx.beginPath();
+                    bgCtx.arc(x, y, 1.2 + (pulse * 2.0), 0, Math.PI * 2);
+                    bgCtx.fillStyle = `hsla(${hue}, 100%, 60%, ${0.08 + (pulse * 0.35)})`;
+                    bgCtx.fill();
+                }
+            }
+            bgCtx.globalCompositeOperation = 'source-over';
+            time += 0.015;
+            requestAnimationFrame(renderAccordionMatrix);
+        }
+        renderAccordionMatrix();
+
+        // 3D Three.js Origin Volume Stack
+        let scene, camera, renderer, controls;
+        let layerMeshes = [];
+
+        function initThreeJS() {
+            const container = document.getElementById('three-container');
+            if (!container) return;
+            
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 5000);
+            camera.position.set(400, 300, 1000);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true; controls.dampingFactor = 0.05;
+            controls.autoRotate = true; controls.autoRotateSpeed = 0.4;
+
+            const gap = 140; 
+            const startZ = (VolumePartitions.length * gap) / 2;
+
+            VolumePartitions.forEach((vol, i) => {
+                const zPos = startZ - (i * gap);
+                const hue = stringToHue(vol.data);
+                const group = new THREE.Group();
+                group.position.set(0, 0, zPos);
+
+                const geo = new THREE.CylinderGeometry(90, 90, 2, 32);
+                const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(`hsl(${hue}, 100%, 50%)`), transparent: true, opacity: 0.18, wireframe: true });
+                const disc = new THREE.Mesh(geo, mat); disc.rotation.x = Math.PI / 2; group.add(disc);
+
+                const coreGeo = new THREE.IcosahedronGeometry(16, 1);
+                const coreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(`hsl(${hue}, 100%, 75%)`) });
+                group.add(new THREE.Mesh(coreGeo, coreMat));
+
+                scene.add(group);
+                layerMeshes.push(group);
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function animate3D() {
+                requestAnimationFrame(animate3D);
+                controls.update();
+                layerMeshes.forEach((group, i) => {
+                    group.rotation.z += 0.004 * (i % 2 === 0 ? 1 : -1);
+                    group.children[1].rotation.x += 0.008;
+                    group.children[1].rotation.y += 0.015;
+                });
+                renderer.render(scene, camera);
+            }
+            animate3D();
+        }
+
+        function collapseToOrigin() {
+            logTerm("Initiating Origin Collapse [MMORPG View]...");
+            const target = new THREE.Vector3(0, 0, 0);
+            const startTime = Date.now();
+            const startPos = camera.position.clone();
+            function move() {
+                const progress = Math.min((Date.now() - startTime) / 2000, 1);
+                camera.position.lerpVectors(startPos, new THREE.Vector3(0, 0, 450), progress);
+                if(progress < 1) requestAnimationFrame(move);
+            }
+            move();
+        }
+
+        window.onload = initThreeJS;
+    </script>
+</body>
+</html>

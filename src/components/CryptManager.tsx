@@ -10,14 +10,19 @@ import {
   FileText, 
   FolderPlus, 
   ShieldCheck, 
-  Download, 
   Trash2, 
   Eye, 
-  CheckCircle2,
-  FileCheck
+  FileCheck,
+  Fingerprint,
+  ShieldAlert
 } from 'lucide-react';
 import { CryptConfig, CryptState, VaultFile, HostTelemetry } from '../types/protocol';
 import { generateHdiutilCommand } from '../services/sovereignProtocol';
+import { WebAuthnCryptPrompt } from './WebAuthnCryptPrompt';
+import {
+  CryptDecryptionGrant,
+  revokeCryptDecryptionGrant,
+} from '../services/webauthnCrypt';
 
 interface CryptManagerProps {
   config: CryptConfig;
@@ -52,6 +57,20 @@ export const CryptManager: React.FC<CryptManagerProps> = ({
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [selectedFile, setSelectedFile] = useState<VaultFile | null>(null);
 
+  // Ephemeral memory-only server-verified decryption grant for Pandora.sparsebundle
+  const [decryptionGrant, setDecryptionGrant] = useState<CryptDecryptionGrant | null>(null);
+  const [pendingGateAction, setPendingGateAction] = useState<
+    | { kind: 'create_and_mount' }
+    | { kind: 'mount' }
+    | { kind: 'inspect_file'; file: VaultFile }
+    | { kind: 'manage_passkey' }
+    | null
+  >(null);
+
+  const hasValidGrant = Boolean(
+    decryptionGrant && Date.parse(decryptionGrant.expiresAtIso) > Date.now()
+  );
+
   const command = generateHdiutilCommand(config);
 
   const generatePassphrase = () => {
@@ -79,7 +98,7 @@ export const CryptManager: React.FC<CryptManagerProps> = ({
     }
   };
 
-  const handleCreateCrypt = () => {
+  const executeCreateCrypt = (grant: CryptDecryptionGrant) => {
     setState((prev) => ({
       ...prev,
       isCreated: true,
@@ -98,9 +117,66 @@ export const CryptManager: React.FC<CryptManagerProps> = ({
     });
     addLog({
       level: 'success',
-      message: `[SUCCESS] '${config.bundleName}.sparsebundle' created and mounted at /Volumes/${config.bundleName}.`,
+      message: `[SUCCESS] '${config.bundleName}.sparsebundle' created and mounted at /Volumes/${config.bundleName} (${grant.authMethod}, receipt ${grant.receiptId}).`,
       phase: 'PHASE 1',
     });
+  };
+
+  const handleCreateCryptClick = () => {
+    if (hasValidGrant && decryptionGrant) {
+      executeCreateCrypt(decryptionGrant);
+      return;
+    }
+    setPendingGateAction({ kind: 'create_and_mount' });
+  };
+
+  const handleMountButtonClick = async () => {
+    if (state.isMounted) {
+      // Unmounting & locking revokes the server decryption grant immediately
+      await revokeCryptDecryptionGrant(decryptionGrant?.token);
+      setDecryptionGrant(null);
+      setSelectedFile(null);
+      onMountToggle();
+      addLog({
+        level: 'info',
+        message: `[WEBAUTHN] Decryption grant revoked and ${config.bundleName}.sparsebundle locked.`,
+        phase: 'WEBAUTHN',
+      });
+      return;
+    }
+
+    if (hasValidGrant) {
+      onMountToggle();
+      return;
+    }
+
+    // Require Biometric WebAuthn prompt before unlocking & decrypting Pandora.sparsebundle
+    setPendingGateAction({ kind: 'mount' });
+  };
+
+  const handleInspectFileClick = (file: VaultFile) => {
+    if (hasValidGrant) {
+      setSelectedFile(file);
+      return;
+    }
+    setPendingGateAction({ kind: 'inspect_file', file });
+  };
+
+  const handleWebAuthnGranted = (grant: CryptDecryptionGrant) => {
+    setDecryptionGrant(grant);
+    const action = pendingGateAction;
+    setPendingGateAction(null);
+
+    if (!action) return;
+    if (action.kind === 'create_and_mount') {
+      executeCreateCrypt(grant);
+    } else if (action.kind === 'mount') {
+      if (!state.isMounted) {
+        onMountToggle();
+      }
+    } else if (action.kind === 'inspect_file') {
+      setSelectedFile(action.file);
+    }
   };
 
   const handleAddFile = (e: React.FormEvent) => {
@@ -182,30 +258,97 @@ export const CryptManager: React.FC<CryptManagerProps> = ({
           </div>
         </div>
 
-        {/* State Toggle & Status */}
+        {/* State Toggle & Biometric Gate Status */}
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <button
+            type="button"
+            onClick={() => setPendingGateAction({ kind: 'manage_passkey' })}
+            className={`px-3 py-2.5 rounded-lg font-mono text-xs font-semibold border flex items-center gap-2 transition-all cursor-pointer ${
+              hasValidGrant
+                ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300 hover:bg-emerald-950'
+                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300'
+            }`}
+            title="Enroll or verify platform biometric WebAuthn passkey"
+          >
+            <Fingerprint className="w-4 h-4" />
+            <span>
+              {hasValidGrant
+                ? decryptionGrant?.authMethod === 'webauthn_biometric'
+                  ? 'WebAuthn UV Verified'
+                  : 'Passphrase Fallback Active'
+                : 'Biometric Passkey Gate'}
+            </span>
+          </button>
+
           {!state.isCreated ? (
             <button
-              onClick={handleCreateCrypt}
+              type="button"
+              onClick={handleCreateCryptClick}
               className="px-4 py-2.5 rounded-lg font-mono text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.3)] flex items-center gap-2 transition-all cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Architect & Mount The Crypt</span>
+              <span>Biometric Architect & Mount</span>
             </button>
           ) : (
             <button
-              onClick={onMountToggle}
+              type="button"
+              onClick={handleMountButtonClick}
               className={`px-4 py-2.5 rounded-lg font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 state.isMounted
                   ? 'bg-amber-600/80 hover:bg-amber-500 text-white'
                   : 'bg-emerald-600 hover:bg-emerald-500 text-white'
               }`}
             >
-              {state.isMounted ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
-              <span>{state.isMounted ? 'Unmount & Lock Crypt' : 'Unlock & Mount Crypt'}</span>
+              {state.isMounted ? <Lock className="w-4 h-4" /> : <Fingerprint className="w-4 h-4" />}
+              <span>{state.isMounted ? 'Unmount & Lock Crypt' : 'Biometric Unlock & Mount'}</span>
             </button>
           )}
         </div>
+      </div>
+
+      {/* Biometric WebAuthn Gate Telemetry Bar */}
+      <div
+        className={`px-4 py-3 rounded-xl border font-mono text-xs flex flex-wrap items-center justify-between gap-3 ${
+          hasValidGrant
+            ? 'bg-emerald-950/25 border-emerald-500/35 text-emerald-200'
+            : 'bg-slate-900/70 border-slate-800 text-slate-300'
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          {hasValidGrant ? (
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          ) : (
+            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+          )}
+          <span className="truncate">
+            {hasValidGrant && decryptionGrant ? (
+              <>
+                Decryption Grant Active ({decryptionGrant.authMethod}) · Receipt{' '}
+                <strong className="text-emerald-300">{decryptionGrant.receiptId}</strong> · Expires{' '}
+                {new Date(decryptionGrant.expiresAtIso).toLocaleTimeString()}
+              </>
+            ) : (
+              <>
+                Decryption Gate Locked · Platform WebAuthn biometric verification required before mounting or
+                decrypting <strong className="text-cyan-300">{config.bundleName}.sparsebundle</strong>.
+              </>
+            )}
+          </span>
+        </div>
+        {hasValidGrant && (
+          <button
+            type="button"
+            onClick={async () => {
+              await revokeCryptDecryptionGrant(decryptionGrant?.token);
+              setDecryptionGrant(null);
+              setSelectedFile(null);
+              if (state.isMounted) onMountToggle();
+            }}
+            className="text-[11px] text-amber-300 hover:text-amber-200 underline cursor-pointer shrink-0"
+          >
+            Revoke Grant & Lock
+          </button>
+        )}
       </div>
 
       {/* Configuration & Storage Gauge Grid */}
@@ -470,9 +613,10 @@ export const CryptManager: React.FC<CryptManagerProps> = ({
                     </td>
                     <td className="py-3 px-3 text-right space-x-2">
                       <button
-                        onClick={() => setSelectedFile(file)}
+                        type="button"
+                        onClick={() => handleInspectFileClick(file)}
                         className="p-1 hover:text-cyan-400 text-slate-400 transition-colors cursor-pointer"
-                        title="Inspect file"
+                        title="Decrypt & inspect file (WebAuthn gated)"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -607,6 +751,25 @@ export const CryptManager: React.FC<CryptManagerProps> = ({
           </div>
         </div>
       )}
+
+      {/* Biometric WebAuthn Decryption Gate Modal */}
+      <WebAuthnCryptPrompt
+        open={Boolean(pendingGateAction)}
+        bundleName={`${config.bundleName}.sparsebundle`}
+        actionLabel={
+          pendingGateAction?.kind === 'create_and_mount'
+            ? 'Architect & Mount Crypt'
+            : pendingGateAction?.kind === 'inspect_file'
+              ? `Decrypt ${pendingGateAction.file.name}`
+              : pendingGateAction?.kind === 'manage_passkey'
+                ? 'Manage Biometric Passkey'
+                : 'Decrypt & Mount Vault'
+        }
+        defaultPassphrase={config.passphrase}
+        onCancel={() => setPendingGateAction(null)}
+        onGranted={handleWebAuthnGranted}
+        addLog={addLog}
+      />
     </div>
   );
 };

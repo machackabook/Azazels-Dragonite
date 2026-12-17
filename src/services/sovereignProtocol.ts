@@ -1,4 +1,4 @@
-import { GitHubRepo, GitHubCommit } from '../types/protocol';
+import { CryptConfig, GitHubRepo, GitHubCommit } from '../types/protocol';
 
 export const EXTRACTED_RAW_SCRIPT = `#!/usr/bin/env zsh
 # ==============================================================================
@@ -44,8 +44,21 @@ pass out proto udp from any to any port 53 keep state
 # All other external interfaces blocked. Telemetry egress terminated.
 `;
 
-export function generateHdiutilCommand(bundleName: string, sizeMb: number): string {
-  return `hdiutil create -size ${sizeMb}m -volname "Pandora" -fs APFS -type SPARSEBUNDLE -encryption -stdinpass /Users/architect/Desktop/${bundleName}.sparsebundle`;
+export function generateHdiutilCommand(
+  bundleNameOrConfig: string | CryptConfig,
+  sizeMb = 4096
+): string {
+  if (typeof bundleNameOrConfig === 'object') {
+    const fs = bundleNameOrConfig.filesystem || bundleNameOrConfig.fileSystem || 'APFS';
+    const size = bundleNameOrConfig.bundleSize || `${bundleNameOrConfig.sizeMb}m`;
+    const enc = bundleNameOrConfig.encryptionType || 'AES-256';
+    return `hdiutil create -size ${size} -volname "${bundleNameOrConfig.bundleName}" -fs ${fs} -type SPARSEBUNDLE -encryption ${enc} ~/Desktop/${bundleNameOrConfig.bundleName}.sparsebundle`;
+  }
+  return `hdiutil create -size ${sizeMb}m -volname "Pandora" -fs APFS -type SPARSEBUNDLE -encryption -stdinpass /Users/architect/Desktop/${bundleNameOrConfig}.sparsebundle`;
+}
+
+export function generatePfctlLoadCommand(rulesetPath = '/private/etc/pf.conf.nexus'): string {
+  return `sudo pfctl -f ${rulesetPath} && sudo pfctl -e`;
 }
 
 // Full GitHub Integration Service

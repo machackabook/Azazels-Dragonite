@@ -425,9 +425,11 @@ export default function TacticalCanvas({
             const target = nodes.find(n => n.id === packet.targetId);
             if (!source || !target) return null;
 
+            const progress = packet.progress ?? 0;
+            const speed = packet.speed ?? 0.05;
             // Linear interpolation based on packet progress
-            const px = source.x + (target.x - source.x) * packet.progress;
-            const py = source.y + (target.y - source.y) * packet.progress;
+            const px = source.x + (target.x - source.x) * progress;
+            const py = source.y + (target.y - source.y) * progress;
 
             // Packet color based on type
             let color = '#f5d791'; // gold
@@ -438,7 +440,7 @@ export default function TacticalCanvas({
             // Calculate precise link quality
             const linkQuality = source.signalQuality[target.id] || 0.5;
             // Calculate dynamic latency readout
-            const computedLatency = Math.round((0.08 / packet.speed) * (1.5 - linkQuality) * 12);
+            const computedLatency = Math.round((0.08 / speed) * (1.5 - linkQuality) * 12);
 
             // Generate multi-stage trailing dots for comet trailing animation
             const trailDots = [
@@ -446,7 +448,7 @@ export default function TacticalCanvas({
               { offset: 0.05, radius: 0.3, opacity: 0.4 },
               { offset: 0.075, radius: 0.2, opacity: 0.2 }
             ].map((dot, index) => {
-              const backProgress = Math.max(0, packet.progress - dot.offset);
+              const backProgress = Math.max(0, progress - dot.offset);
               const tx = source.x + (target.x - source.x) * backProgress;
               const ty = source.y + (target.y - source.y) * backProgress;
               return (
@@ -462,7 +464,7 @@ export default function TacticalCanvas({
             });
 
             // Dynamic ripples frequency/size based on packet speed
-            const isSlow = packet.speed < 0.055;
+            const isSlow = speed < 0.055;
             const rippleRadius = isSlow ? 2.2 : 1.4;
 
             return (

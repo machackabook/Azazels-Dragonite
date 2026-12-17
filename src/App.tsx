@@ -4,6 +4,13 @@ import { TopHud } from './components/TopHud';
 import { BottomDock, DockTab } from './components/BottomDock';
 import { NewsAlertTicker } from './components/NewsAlertTicker';
 import { CrypticObservatory } from './components/CrypticObservatory';
+import { QuantumConvergenceConsole } from './components/QuantumConvergenceConsole';
+import { DiidHiiSWorkspace } from './components/DiidHiiSWorkspace';
+import { CryptManager } from './components/CryptManager';
+import { VoidMorphingWorkspace } from './components/VoidMorphingWorkspace';
+import { CrystalRootConsole } from './components/CrystalRootConsole';
+import { ArrowLeft, Atom, Cpu, Fingerprint, HardDrive, Orbit, ShieldCheck } from 'lucide-react';
+import { CryptConfig, CryptState, HostTelemetry, VaultFile } from './types/protocol';
 import {
   SEED_MARKERS,
   SEED_FRIENDS,
@@ -74,7 +81,97 @@ export default function App() {
   const [lightingHue, setLightingHue] = useState<number>(180);
   const [rfScanActive, setRfScanActive] = useState<boolean>(false);
   const [arModeActive, setArModeActive] = useState<boolean>(false);
-  const [crypticObservatoryOpen, setCrypticObservatoryOpen] = useState<boolean>(true);
+  const [crypticObservatoryOpen, setCrypticObservatoryOpen] = useState<boolean>(false);
+  const [quantumConsoleOpen, setQuantumConsoleOpen] = useState<boolean>(false);
+  const [diidSentinelOpen, setDiidSentinelOpen] = useState<boolean>(false);
+  const [voidWorkspaceOpen, setVoidWorkspaceOpen] = useState<boolean>(false);
+  const [crystalRootOpen, setCrystalRootOpen] = useState<boolean>(true);
+  const [sovereignTab, setSovereignTab] = useState<'crypt' | 'diid'>('crypt');
+  const [diidLogs, setDiidLogs] = useState<Array<{ id: string; timestamp: string; source: string; message: string; level?: string }>>([]);
+
+  // Sovereign Seal Crypt Vault (Pandora.sparsebundle) — starts locked until WebAuthn biometric verification passes
+  const [sovereignCryptConfig, setSovereignCryptConfig] = useState<CryptConfig>({
+    bundleName: 'Pandora',
+    fileSystem: 'APFS',
+    filesystem: 'APFS',
+    sizeMb: 1024 * 1024,
+    bundleSize: '1TB',
+    encryptionType: 'AES-256',
+    passphrase: '',
+  });
+  const [sovereignCryptState, setSovereignCryptState] = useState<CryptState>({
+    isCreated: true,
+    isMounted: false,
+    sizeMb: 1024 * 1024,
+    mountPoint: '/Volumes/Pandora',
+    encryptionAlgorithm: 'AES-256-XTS',
+    allocatedBytes: 48 * 1024 * 1024,
+    virtualFilesCount: 3,
+    checksum: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+  });
+  const [sovereignTelemetry, setSovereignTelemetry] = useState<HostTelemetry>({
+    hostname: 'dragonios-sovereign-01',
+    osName: 'DragoniOS / macOS APFS',
+    autonomyIndex: 88,
+    isolationStatus: 'SOVEREIGN_ISOLATED',
+    firewallState: 'ENFORCING',
+    cryptStatus: 'LOCKED',
+    blockedTelemetryCount: 142,
+  });
+  const [sovereignVaultFiles, setSovereignVaultFiles] = useState<VaultFile[]>([
+    {
+      id: 'pandora-01',
+      name: 'sovereign_seal_master_directives.enc',
+      size: 24576,
+      type: 'application/octet-stream (AES-256-GCM)',
+      encrypted: true,
+      classification: 'AUTONOMOUS CORE',
+      createdAt: '2026-12-16 08:15:00',
+      checksum: 'sha256:4a7d1ed414474e4033ac29ccb8653d9b8f9c02a1',
+      contentSummary: 'Protocol Sovereign Seal APFS volume directives, air-gap pf.conf anchor hashes, and ADAM admittance policy.',
+    },
+    {
+      id: 'pandora-02',
+      name: 'diid_hiis_provenance_keys.enc',
+      size: 16384,
+      type: 'application/octet-stream (AES-256-GCM)',
+      encrypted: true,
+      classification: 'TOP SECRET',
+      createdAt: '2026-12-16 09:42:18',
+      checksum: 'sha256:c4ca4238a0b923820dcc509a6f75849b1e02f3b9',
+      contentSummary: '1:1 DIID HiiS R(θ)² provenance verification key schedule and sealed nexus receipt index.',
+    },
+    {
+      id: 'pandora-03',
+      name: 'quantum_convergence_receipts.enc',
+      size: 32768,
+      type: 'application/octet-stream (AES-256-GCM)',
+      encrypted: true,
+      classification: 'RESTRICTED',
+      createdAt: '2026-12-16 11:04:52',
+      checksum: 'sha256:0f5165b3c0b83a2313df303d367c5b6bc8fb350a',
+      contentSummary: 'AE.QUANTUM.GRANITE.CRYPTIC SHA-256 execution receipts and Cain & Abel promotion audit bundle.',
+    },
+  ]);
+
+  const handleAddDiidLog = useCallback((entry: { source?: string; phase?: string; message?: string; level?: string } | string) => {
+    const normalized =
+      typeof entry === 'string'
+        ? { source: 'DIID', message: entry, level: 'info' }
+        : {
+            source: entry?.source || entry?.phase || 'SOVEREIGN',
+            message: entry?.message || JSON.stringify(entry),
+            level: entry?.level || 'info',
+          };
+    setDiidLogs((prev) => [
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toLocaleTimeString(),
+        ...normalized,
+      },
+      ...prev.slice(0, 49),
+    ]);
+  }, []);
 
   // Elevation Profile & Topographic Cross-Section State
   const [elevationPointA, setElevationPointA] = useState<{ lat: number; lng: number; label: string }>({
@@ -557,12 +654,268 @@ export default function App() {
         onOpenElevationProfile={handleOpenElevationProfile}
         onFlyHome={handleFlyHome}
         crypticObservatoryOpen={crypticObservatoryOpen}
-        onToggleCrypticObservatory={() => setCrypticObservatoryOpen((prev) => !prev)}
+        onToggleCrypticObservatory={() => {
+          setQuantumConsoleOpen(false);
+          setDiidSentinelOpen(false);
+          setVoidWorkspaceOpen(false);
+          setCrystalRootOpen(false);
+          setCrypticObservatoryOpen((prev) => !prev);
+        }}
+        quantumConsoleOpen={quantumConsoleOpen}
+        onToggleQuantumConsole={() => {
+          setCrypticObservatoryOpen(false);
+          setDiidSentinelOpen(false);
+          setVoidWorkspaceOpen(false);
+          setCrystalRootOpen(false);
+          setQuantumConsoleOpen((prev) => !prev);
+        }}
+        diidSentinelOpen={diidSentinelOpen}
+        onToggleDiidSentinel={() => {
+          setCrypticObservatoryOpen(false);
+          setQuantumConsoleOpen(false);
+          setVoidWorkspaceOpen(false);
+          setCrystalRootOpen(false);
+          setDiidSentinelOpen((prev) => !prev);
+        }}
+        voidWorkspaceOpen={voidWorkspaceOpen}
+        onToggleVoidWorkspace={() => {
+          setCrypticObservatoryOpen(false);
+          setQuantumConsoleOpen(false);
+          setDiidSentinelOpen(false);
+          setCrystalRootOpen(false);
+          setVoidWorkspaceOpen((prev) => !prev);
+        }}
+        crystalRootOpen={crystalRootOpen}
+        onToggleCrystalRoot={() => {
+          setCrypticObservatoryOpen(false);
+          setQuantumConsoleOpen(false);
+          setDiidSentinelOpen(false);
+          setVoidWorkspaceOpen(false);
+          setCrystalRootOpen((prev) => !prev);
+        }}
       />
+
+      {/* AE.CRYSTAL.ROOT v1.0 · Merkle Seed, Ed25519 Checkpoints & Progressive Tiers */}
+      {crystalRootOpen && (
+        <CrystalRootConsole
+          onClose={() => setCrystalRootOpen(false)}
+          onOpenVoidWorkspace={() => {
+            setCrystalRootOpen(false);
+            setVoidWorkspaceOpen(true);
+          }}
+          onOpenQuantumConsole={() => {
+            setCrystalRootOpen(false);
+            setQuantumConsoleOpen(true);
+          }}
+          onOpenCrypticObservatory={() => {
+            setCrystalRootOpen(false);
+            setCrypticObservatoryOpen(true);
+          }}
+          onOpenDiidSentinel={() => {
+            setCrystalRootOpen(false);
+            setDiidSentinelOpen(true);
+          }}
+        />
+      )}
+
+      {/* Æ VOID Morphing Engine (AE-M3) · Verifiable Filesystem Galaxy & OS.absorb Kernel */}
+      {voidWorkspaceOpen && (
+        <VoidMorphingWorkspace
+          onClose={() => setVoidWorkspaceOpen(false)}
+          initialLat={currentLat}
+          initialLng={currentLng}
+          onFocusTerraSphereCoordinate={(lat, lng) => {
+            setCurrentLat(lat);
+            setCurrentLng(lng);
+            setPlusCode(encodePlusCode(lat, lng));
+            setViewMode('globe');
+          }}
+          onOpenCrystalRoot={() => {
+            setVoidWorkspaceOpen(false);
+            setCrystalRootOpen(true);
+          }}
+          onOpenQuantumConsole={() => {
+            setVoidWorkspaceOpen(false);
+            setQuantumConsoleOpen(true);
+          }}
+          onOpenCrypticObservatory={() => {
+            setVoidWorkspaceOpen(false);
+            setCrypticObservatoryOpen(true);
+          }}
+          onOpenDiidSentinel={() => {
+            setVoidWorkspaceOpen(false);
+            setDiidSentinelOpen(true);
+          }}
+        />
+      )}
 
       {/* CRYPTIC · GAIA/NEXUS Unified Mining Computation & Memory Fabric Observatory */}
       {crypticObservatoryOpen && (
         <CrypticObservatory onClose={() => setCrypticObservatoryOpen(false)} />
+      )}
+
+      {/* AE.QUANTUM.GRANITE.CRYPTIC · Convergence 1.0 Console */}
+      {quantumConsoleOpen && (
+        <QuantumConvergenceConsole
+          onClose={() => setQuantumConsoleOpen(false)}
+          onOpenCrypticObservatory={() => {
+            setQuantumConsoleOpen(false);
+            setCrypticObservatoryOpen(true);
+          }}
+          onOpenDiidSentinel={() => {
+            setQuantumConsoleOpen(false);
+            setDiidSentinelOpen(true);
+          }}
+        />
+      )}
+
+      {/* Restored Sovereign Seal · Crypt Vault (Pandora.sparsebundle) & 1:1 DIID HiiS Workspace */}
+      {diidSentinelOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col overflow-hidden">
+          <header className="h-14 border-b border-slate-800 bg-slate-950 px-4 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setDiidSentinelOpen(false)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Globe</span>
+              </button>
+              <div className="flex items-center gap-2 min-w-0">
+                <Fingerprint className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="truncate">
+                  <div className="text-sm font-semibold text-white truncate">
+                    Sovereign Seal · Crypt Vault & Biometric Sentinel
+                  </div>
+                  <div className="text-[11px] font-mono text-slate-400 truncate">
+                    WebAuthn FIDO2 Biometric Gate · Pandora.sparsebundle & 1:1 DIID HiiS
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center bg-slate-900 border border-slate-800 rounded-md p-0.5 mr-1">
+                <button
+                  type="button"
+                  onClick={() => setSovereignTab('crypt')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded transition-colors ${
+                    sovereignTab === 'crypt'
+                      ? 'bg-emerald-600 text-white font-semibold'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <HardDrive className="w-3.5 h-3.5" />
+                  <span>Pandora Crypt</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSovereignTab('diid')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded transition-colors ${
+                    sovereignTab === 'diid'
+                      ? 'bg-emerald-600 text-white font-semibold'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Fingerprint className="w-3.5 h-3.5" />
+                  <span>1:1 DIID HiiS</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiidSentinelOpen(false);
+                  setCrystalRootOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-sky-700/60 text-xs text-sky-200"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Crystal Root</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiidSentinelOpen(false);
+                  setVoidWorkspaceOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-sky-700/60 text-xs text-sky-300"
+              >
+                <Orbit className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Æ VOID</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiidSentinelOpen(false);
+                  setQuantumConsoleOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-indigo-700/60 text-xs text-indigo-300"
+              >
+                <Atom className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Quantum</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiidSentinelOpen(false);
+                  setCrypticObservatoryOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-cyan-700/60 text-xs text-cyan-300"
+              >
+                <Cpu className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Cryptic</span>
+              </button>
+            </div>
+          </header>
+          <div className="flex-1 overflow-y-auto p-4 md:p-6">
+            <div className="max-w-7xl mx-auto space-y-4">
+              {sovereignTab === 'crypt' ? (
+                <CryptManager
+                  config={sovereignCryptConfig}
+                  setConfig={setSovereignCryptConfig}
+                  state={sovereignCryptState}
+                  setState={setSovereignCryptState}
+                  vaultFiles={sovereignVaultFiles}
+                  setVaultFiles={setSovereignVaultFiles}
+                  telemetry={sovereignTelemetry}
+                  setTelemetry={setSovereignTelemetry}
+                  onMountToggle={() => {
+                    setSovereignCryptState((prev) => {
+                      const nextMounted = !prev.isMounted;
+                      setSovereignTelemetry((t) => ({
+                        ...t,
+                        cryptStatus: nextMounted ? 'MOUNTED_SECURE' : 'LOCKED',
+                      }));
+                      return {
+                        ...prev,
+                        isMounted: nextMounted,
+                        lastMountedAt: nextMounted ? new Date().toLocaleTimeString() : prev.lastMountedAt,
+                      };
+                    });
+                  }}
+                  addLog={handleAddDiidLog}
+                />
+              ) : (
+                <DiidHiiSWorkspace addLog={handleAddDiidLog} />
+              )}
+              {diidLogs.length > 0 && (
+                <div className="border border-slate-800 rounded-lg bg-slate-900/50 p-3">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+                    Sovereign Seal Biometric & Crypt Audit ({diidLogs.length})
+                  </div>
+                  <div className="space-y-1 max-h-32 overflow-y-auto font-mono text-[11px]">
+                    {diidLogs.map((l) => (
+                      <div key={l.id} className="text-slate-300">
+                        <span className="text-slate-500">[{l.timestamp}]</span>{' '}
+                        <span className="text-emerald-400">{l.source}:</span> {l.message}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* E.T. Phone Home Interstellar Beacon Notification */}

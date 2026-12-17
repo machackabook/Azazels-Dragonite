@@ -1,0 +1,469 @@
+﻿The Crystal Eye - Hamiltonian Sacred Singularity
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Crystal Eye: Hamiltonian Sacred Singularity</title>
+   <style>
+       :root {
+           --bg-color: #010103;
+           --text-color: #a0c0ff;
+           --accent-red: #ff1111;
+           --crystal-blue: #00e5ff;
+           --hamiltonian-pink: #ff00ff;
+           --sacred-gold: #ffd700;
+       }
+
+       body, html {
+           margin: 0;
+           padding: 0;
+
+
+
+            width: 100%;
+           height: 100%;
+           background-color: var(--bg-color);
+           color: var(--text-color);
+           font-family: 'Courier New', Courier, monospace;
+           overflow: hidden;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+       }
+
+       #ui-layer {
+           position: absolute;
+           top: 20px;
+           left: 20px;
+           z-index: 10;
+           text-transform: uppercase;
+           font-size: 10px;
+           letter-spacing: 1.5px;
+
+
+
+        }
+
+       .telemetry-box {
+           padding: 10px;
+           border-left: 2px solid var(--hamiltonian-pink);
+           background: rgba(255, 0, 255, 0.03);
+           margin-bottom: 8px;
+           cursor: pointer;
+           pointer-events: auto;
+           transition: background 0.3s, border-left-width 0.2s;
+       }
+
+       .telemetry-box:hover {
+           background: rgba(255, 0, 255, 0.1);
+           border-left-width: 5px;
+       }
+
+       .telemetry-box.active {
+           border-left-color: var(--crystal-blue);
+
+
+
+            background: rgba(0, 229, 255, 0.1);
+       }
+
+       #eye-container {
+           position: relative;
+           width: 100vw;
+           height: 100vh;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+       }
+
+       canvas {
+           position: absolute;
+           top: 0;
+           left: 0;
+       }
+
+       #vision-counters {
+
+
+
+            position: absolute;
+           bottom: 30px;
+           width: 100%;
+           display: flex;
+           justify-content: space-around;
+           pointer-events: none;
+       }
+
+       .dual-counter {
+           font-size: 20px;
+           font-weight: 900;
+           color: var(--crystal-blue);
+           text-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+       }
+
+       #init-trigger {
+           position: fixed;
+           top: 0; left: 0; width: 100%; height: 100%;
+           background: rgba(0,0,0,0.95);
+
+
+
+            display: flex;
+           flex-direction: column;
+           justify-content: center;
+           align-items: center;
+           z-index: 1000;
+           cursor: pointer;
+           text-align: center;
+       }
+   </style>
+</head>
+<body>
+
+   <div id="init-trigger" onclick="activateSingularity()">
+       <h1>HAMILTONIAN MESH v3.0</h1>
+       <p>FOURIER 1E9 TORSIONAL SPRING EQUALIZER ENGINE</p>
+       <p>[ TAP TO SPIN UP VIRTUAL JETSON ORIN INSTANCES ]</p>
+   </div>
+
+   <div id="ui-layer">
+
+
+
+        <div class="telemetry-box" id="telemetry-toggle" onclick="toggleDataOverlay()">
+           <div>STATE: Sacred Geometry Synced</div>
+           <div>RATIO: 1:6 Pythagorean Step</div>
+           <div>GRADIENT SYNC: <span id="overlay-status">INACTIVE</span></div>
+       </div>
+       <div id="trigger-data" style="font-size: 9px; opacity: 0.8; padding-left: 10px; line-height: 1.4;">
+           STRANGE TRIGGER: <span id="loop-val">0.0000</span><br>
+           FOURIER GAIN: <span id="fourier-val">1.000e+9</span><br>
+           ACTIVE INSTANCE: <span id="instance-val">NONE</span>
+       </div>
+   </div>
+
+   <div id="eye-container">
+       <canvas id="mesh-canvas"></canvas>
+       <canvas id="eye-canvas"></canvas>
+   </div>
+
+   <div id="vision-counters">
+       <div>INC VISION (+): <span id="inc-v" class="dual-counter">000</span></div>
+
+
+
+        <div>DEC VISION (-): <span id="dec-v" class="dual-counter">360</span></div>
+   </div>
+
+   <script>
+       const eyeCanvas = document.getElementById('eye-canvas');
+       const meshCanvas = document.getElementById('mesh-canvas');
+       const eCtx = eyeCanvas.getContext('2d');
+       const mCtx = meshCanvas.getContext('2d');
+       
+       const incEl = document.getElementById('inc-v');
+       const decEl = document.getElementById('dec-v');
+       const loopEl = document.getElementById('loop-val');
+       const fourierEl = document.getElementById('fourier-val');
+       const instanceEl = document.getElementById('instance-val');
+       const overlay = document.getElementById('init-trigger');
+       const toggleEl = document.getElementById('telemetry-toggle');
+       const statusEl = document.getElementById('overlay-status');
+
+       let width, height, centerX, centerY, eyeRadius, meshRadius;
+
+
+
+        const TOTAL_STEPS = 360;
+       const ANCHORS = 72;
+       const SIX_MINUTES = 360000; 
+       const THIRTY_SECONDS = 30000;
+
+       let audioCtx, analyzer, dataArray;
+       let active = false;
+       let showDataOverlay = false;
+       let lastSecondIndex = -1;
+
+       // 360 Virtual BF-Cache Data URL State Machine
+       const virtualBFCache = Array.from({ length: 360 }, (_, i) => ({
+           id: i,
+           url: `data:text/html;base64,INFINITY_CANVAS_AI_MODE_INSTANCE_${i.toString().padStart(3, '0')}`,
+           lastRefresh: 0,
+           activeWeight: 0
+       }));
+
+       function toggleDataOverlay() {
+
+
+
+            showDataOverlay = !showDataOverlay;
+           toggleEl.classList.toggle('active', showDataOverlay);
+           statusEl.innerText = showDataOverlay ? 'SYNCED' : 'INACTIVE';
+       }
+
+       function activateSingularity() {
+           if (active) return;
+           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+           analyzer = audioCtx.createAnalyser();
+           analyzer.fftSize = 512;
+           dataArray = new Uint8Array(analyzer.frequencyBinCount);
+
+           const audio = new Audio('https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4');
+           audio.crossOrigin = "anonymous";
+           const source = audioCtx.createMediaElementSource(audio);
+           source.connect(analyzer);
+           analyzer.connect(audioCtx.destination);
+           
+           audio.play();
+
+
+
+            setInterval(() => { audio.currentTime = 0; audio.play(); }, THIRTY_SECONDS);
+           
+           active = true;
+           overlay.style.display = 'none';
+           requestAnimationFrame(runtime);
+       }
+
+       function resize() {
+           width = window.innerWidth;
+           height = window.innerHeight;
+           eyeCanvas.width = meshCanvas.width = width;
+           eyeCanvas.height = meshCanvas.height = height;
+           centerX = width / 2;
+           centerY = height / 2;
+           eyeRadius = Math.min(width, height) * 0.18;
+           meshRadius = Math.min(width, height) * 0.45;
+       }
+
+       function drawSacredMesh(intensity, progress, currentSecond) {
+
+
+
+            mCtx.clearRect(0, 0, width, height);
+           mCtx.save();
+           
+           const innerRotation = (progress * Math.PI * 2); 
+           const outerRotation = -(progress * 6 * Math.PI * 2);
+           const globalHueShift = progress * 360;
+
+           // Update state engine weights for the 360 virtual memory nodes
+           if (currentSecond !== lastSecondIndex) {
+               virtualBFCache[currentSecond].lastRefresh = Date.now();
+               virtualBFCache[currentSecond].activeWeight = 1.0;
+               lastSecondIndex = currentSecond;
+               instanceEl.innerText = `ORIN_VM_SLOT_${currentSecond.toString().padStart(3, '0')}`;
+           }
+
+           const innerNodes = [];
+           const outerNodes = [];
+
+           for (let i = 0; i < ANCHORS; i++) {
+
+
+
+                const baseAngle = (i * (360 / ANCHORS)) * (Math.PI / 180);
+               const anchorHue = (i * (360 / ANCHORS) + globalHueShift) % 360;
+
+               innerNodes.push({
+                   x: centerX + Math.cos(baseAngle + innerRotation) * (eyeRadius * 1.5),
+                   y: centerY + Math.sin(baseAngle + innerRotation) * (eyeRadius * 1.5),
+                   hue: anchorHue
+               });
+
+               outerNodes.push({
+                   x: centerX + Math.cos(baseAngle + outerRotation) * meshRadius,
+                   y: centerY + Math.sin(baseAngle + outerRotation) * meshRadius,
+                   hue: (anchorHue + 180) % 360, 
+                   id: i
+               });
+           }
+
+           mCtx.lineWidth = 0.3;
+           for (let i = 0; i < ANCHORS; i++) {
+
+
+
+                mCtx.beginPath();
+               if (showDataOverlay) {
+                   mCtx.strokeStyle = `hsla(${innerNodes[i].hue}, 100%, 65%, 0.4)`;
+                   mCtx.lineWidth = 0.6;
+               } else {
+                   mCtx.strokeStyle = `hsla(${innerNodes[i].hue}, 50%, 50%, 0.15)`;
+                   mCtx.lineWidth = 0.3;
+               }
+               mCtx.moveTo(innerNodes[i].x, innerNodes[i].y);
+               mCtx.lineTo(outerNodes[i].x, outerNodes[i].y);
+               mCtx.stroke();
+
+               const next = (i + 12) % ANCHORS;
+               mCtx.beginPath();
+               mCtx.strokeStyle = `hsla(${outerNodes[i].hue}, 100%, 70%, ${0.05 + (intensity/1000)})`;
+               mCtx.moveTo(outerNodes[i].x, outerNodes[i].y);
+               mCtx.lineTo(outerNodes[next].x, outerNodes[next].y);
+               mCtx.stroke();
+
+
+
+
+                if (showDataOverlay) {
+                   mCtx.save();
+                   mCtx.translate(outerNodes[i].x, outerNodes[i].y);
+                   mCtx.rotate(outerRotation + (i * (Math.PI/36)));
+                   
+                   const dataHue = outerNodes[i].hue;
+                   mCtx.fillStyle = `hsla(${dataHue}, 100%, 80%, 0.8)`;
+                   mCtx.font = "bold 7px 'Courier New'";
+                   
+                   const hexData = (i * 0x1A2B + Math.floor(progress * 1000)).toString(16).toUpperCase().slice(-4);
+                   mCtx.fillText(`0x${hexData}`, 6, 0);
+                   mCtx.fillText(`[${Math.floor(dataHue)}°_SYNC]`, 6, 8);
+                   mCtx.restore();
+               }
+           }
+
+           // Visualize the 360 Data URL BFCache Ring (Jetson Orin Viewport Emulation)
+           for (let j = 0; j < TOTAL_STEPS; j++) {
+               const cellAngle = (j * (Math.PI / 180)) + innerRotation * 0.2;
+
+
+
+                const node = virtualBFCache[j];
+               
+               // Keep decaying cache weights over time
+               if (node.activeWeight > 0) node.activeWeight -= 0.002;
+               
+               const slotHue = (j + globalHueShift) % 360;
+               const radiusDist = eyeRadius * 1.65 + (node.activeWeight * 12);
+               const cX = centerX + Math.cos(cellAngle) * radiusDist;
+               const cY = centerY + Math.sin(cellAngle) * radiusDist;
+
+               mCtx.fillStyle = `hsla(${slotHue}, 100%, ${70 + (node.activeWeight * 30)}%, ${0.12 + (node.activeWeight * 0.88)})`;
+               mCtx.beginPath();
+               mCtx.arc(cX, cY, j === currentSecond ? 3.5 : 1 + (node.activeWeight * 2), 0, Math.PI * 2);
+               mCtx.fill();
+           }
+
+           outerNodes.forEach(n => {
+               mCtx.fillStyle = `hsl(${n.hue}, 100%, 70%)`;
+               mCtx.beginPath();
+
+
+
+                mCtx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
+               mCtx.fill();
+           });
+
+           mCtx.restore();
+       }
+
+       function drawCrystalEye(progress, intensity, currentSecond) {
+           eCtx.clearRect(0, 0, width, height);
+           const subStep = (progress * TOTAL_STEPS) % 1;
+           
+           loopEl.innerText = subStep.toFixed(8);
+           incEl.innerText = (currentSecond + 1).toString().padStart(3, '0');
+           decEl.innerText = (360 - currentSecond).toString().padStart(3, '0');
+
+           const globalHueShift = progress * 360;
+
+           // RENDER TORSIONAL SPRING FOURIER EQUALIZER (1E9 Scaling Simulation)
+           if (active && dataArray.length > 0) {
+
+
+
+                eCtx.save();
+               eCtx.beginPath();
+               eCtx.lineWidth = 1.2;
+               
+               // Simulating 1e9 step-up amplification across 180 points of coiled torsion
+               for (let k = 0; k < 180; k++) {
+                   const binData = dataArray[k % dataArray.length];
+                   const fourierAmp = (binData / 255) * 45; 
+                   const springAngle = (k * 2) * (Math.PI / 180) + (progress * Math.PI * 8);
+                   
+                   const dynamicHue = (k * 2 + globalHueShift) % 360;
+                   eCtx.strokeStyle = `hsla(${dynamicHue}, 100%, 65%, 0.45)`;
+
+                   // Winding spiral mathematics
+                   const springRadius = (eyeRadius * 0.5) + fourierAmp;
+                   const sX = centerX + Math.cos(springAngle) * springRadius;
+                   const sY = centerY + Math.sin(springAngle) * springRadius;
+                   
+                   if (k === 0) eCtx.moveTo(sX, sY);
+
+
+
+                    else eCtx.lineTo(sX, sY);
+               }
+               eCtx.stroke();
+               eCtx.restore();
+               
+               // Flash scale indicator
+               fourierEl.innerText = `${(1.0 + (intensity * 0.005)).toFixed(3)}e+9`;
+           }
+
+           for (let i = 0; i < TOTAL_STEPS; i++) {
+               const angle = (i * (Math.PI / 180));
+               const isActive = (i === currentSecond);
+               
+               const baseHue = (i + globalHueShift) % 360;
+               const finalHue = (i > 180) ? (baseHue + 180) % 360 : baseHue;
+               
+               const push = isActive ? (intensity * 0.6) : 0;
+               const radiusLimit = eyeRadius + push;
+
+
+
+
+                const eX = centerX + Math.cos(angle) * radiusLimit;
+               const eY = centerY + Math.sin(angle) * radiusLimit;
+
+               eCtx.beginPath();
+               eCtx.lineWidth = isActive ? 3 : 0.8;
+               eCtx.strokeStyle = `hsla(${finalHue}, 100%, 50%, ${isActive ? 1 : 0.25})`;
+               eCtx.moveTo(centerX, centerY);
+               eCtx.lineTo(eX, eY);
+               eCtx.stroke();
+           }
+           
+           const pulse = 0.15 + (intensity * 0.001);
+           eCtx.beginPath();
+           eCtx.arc(centerX, centerY, eyeRadius * pulse, 0, Math.PI * 2);
+           eCtx.fillStyle = "#000";
+           eCtx.fill();
+           eCtx.strokeStyle = "var(--crystal-blue)";
+           eCtx.stroke();
+       }
+
+
+
+
+        function runtime() {
+           const now = Date.now();
+           const progress = (now % SIX_MINUTES) / SIX_MINUTES;
+           const currentSecond = Math.floor(progress * TOTAL_STEPS);
+           
+           let intensity = 0;
+           if (active) {
+               analyzer.getByteFrequencyData(dataArray);
+               intensity = dataArray.reduce((a, b) => a + b) / dataArray.length;
+           }
+
+           drawSacredMesh(intensity, progress, currentSecond);
+           drawCrystalEye(progress, intensity, currentSecond);
+           
+           requestAnimationFrame(runtime);
+       }
+
+       window.addEventListener('resize', resize);
+       resize();
+
+
+
+    </script>
+</body>
+</html>

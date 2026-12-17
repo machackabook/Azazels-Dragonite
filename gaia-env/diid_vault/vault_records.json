@@ -1,0 +1,11 @@
+[
+  {
+    "id": "diid-rec-anchor-01",
+    "category": "document",
+    "label": "Sovereign Seal Master Provenance Anchor",
+    "metadataSummary": "AES-256-GCM encrypted baseline anchor inside gaia-env/diid_vault",
+    "encryptedSecret": "0656047fceec88097b3a05e1:2189bfdf4b7cdf72389925adfa57c0d0:7ef638105b204d91dc015efae7a9a5c89731db5357689120234e9f0e6575d8",
+    "createdAt": "2026-12-16T07:58:52.452Z",
+    "sha256Checksum": "b6952d6b9d8e118c07ceefe6c92b927478f780230736d176a28c426a7b7868f4"
+  }
+]

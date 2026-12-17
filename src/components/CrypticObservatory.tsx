@@ -217,6 +217,9 @@ export const CrypticObservatory: React.FC<CrypticObservatoryProps> = ({ onClose 
     sizeMb: 4096,
     mountPoint: '/Volumes/Pandora',
     encryptionAlgorithm: 'AES-XTS-256 / APFS',
+    allocatedBytes: 24 * 1024 * 1024,
+    virtualFilesCount: 3,
+    checksum: 'sha256:97152a8c4e1b0f32',
   });
   const [cryptConfig] = useState<CryptConfig>({
     bundleName: 'Pandora',

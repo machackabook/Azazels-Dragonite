@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AE.QUANTUM.GRANITE.CRYPTIC · Grover Convergence 1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#080b16;--panel:#11182a;--line:#293653;--cyan:#00e5ff;--gold:#ffcc00;--green:#34d399;--muted:#94a3b8;--purple:#9932cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#172344 0,#080b16 48%);color:#e8eefc;font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 56px}.eyebrow{color:var(--cyan);letter-spacing:.16em;font-size:12px;font-weight:700}
+h1{font-size:clamp(25px,4vw,42px);line-height:1.08;margin:8px 0 10px}h2{font-size:18px;margin:0 0 14px}
+p{color:#c4cee0}.sub{max-width:780px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:20px}
+.panel{background:linear-gradient(145deg,#141d32,#0d1322);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0005}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.metric{background:#0b1221;border:1px solid var(--line);border-radius:12px;padding:13px}
+.metric b{display:block;font-size:clamp(20px,3vw,29px);color:var(--gold)}.metric span{font-size:12px;color:var(--muted)}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px}
+button{background:#17243b;border:1px solid #3b5278;color:#eaf4ff;padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650}
+button:hover{border-color:var(--cyan)}button.primary{background:#063b4a;border-color:var(--cyan)}
+input{accent-color:var(--cyan)}.step{color:var(--cyan);font-weight:700}
+#bars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;min-height:210px;margin-top:12px}
+.barbox{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.track{height:145px;width:100%;background:#09101e;border:1px solid #26334d;border-radius:7px;display:flex;align-items:end;overflow:hidden}
+.bar{width:100%;background:linear-gradient(0deg,#087e99,var(--cyan));min-height:1px;border-radius:5px 5px 0 0}
+.bar.target{background:linear-gradient(0deg,#a66b00,var(--gold))}
+.bit{font:12px ui-monospace,monospace;color:#cbd5e1}.pct{font-size:10px;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#070d18;border:1px solid #24314a;border-radius:10px;padding:14px;color:#bdefff;font:12px/1.6 ui-monospace,monospace}
+.note{font-size:13px;color:var(--muted)}.ok{color:var(--green);font-weight:700}
+#globe{width:100%;height:280px;display:block;background:radial-gradient(ellipse at center,#101e37,#080d18 72%);border-radius:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+footer{margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr 1fr}#bars{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">THE ARCHITECTURE · AE.QUANTUM.GRANITE.CRYPTIC</div>
+<h1>Grover Search — Convergence 1.0</h1>
+<p class="sub">An inspectable, local statevector walkthrough of the supplied four-qubit OpenQASM circuit. Target state: <b>|0101⟩</b>. Three oracle–diffuser iterations.</p>
+<div class="metrics">
+ <div class="metric"><b id="prob">6.25%</b><span>Target measurement probability</span></div>
+ <div class="metric"><b id="iter">0 / 3</b><span>Grover iterations applied</span></div>
+ <div class="metric"><b id="states">16</b><span>Computational basis states</span></div>
+</div>
+<div class="grid">
+<section class="panel">
+ <h2>Statevector probability distribution</h2>
+ <div class="controls">
+  <button id="back">← Previous</button><button class="primary" id="next">Next iteration →</button><button id="reset">Reset</button>
+  <label class="note">Iteration <input id="slider" type="range" min="0" max="3" step="1" value="0"></label>
+ </div>
+ <div class="step" id="step">Uniform superposition · before oracle</div>
+ <div id="bars" aria-label="Probability distribution over 16 basis states"></div>
+ <div class="legend"><span><i class="dot" style="background:var(--gold)"></i>Target |0101⟩</span><span><i class="dot" style="background:var(--cyan)"></i>Other states</span></div>
+ <p class="note" id="explain">All 16 states begin with equal probability: 1/16 = 6.25% each.</p>
+</section>
+<section class="panel">
+ <h2>Supplied OpenQASM 3.0 circuit</h2>
+ <pre>OPENQASM 3.0;
+include "stdgates.inc";
+
+qubit[4] q;
+bit[4] c;
+
+// Uniform superposition
+h q[0]; h q[1]; h q[2]; h q[3];
+
+// Three Grover iterations
+for int i in [0:2] {
+    // Oracle: mark |0101>
+    x q[0]; x q[2];
+    ctrl(3) @ z q[0], q[1], q[2], q[3];
+    x q[0]; x q[2];
+
+    // Diffuser
+    h q[0]; h q[1]; h q[2]; h q[3];
+    x q[0]; x q[1]; x q[2]; x q[3];
+    ctrl(3) @ z q[0], q[1], q[2], q[3];
+    x q[0]; x q[1]; x q[2]; x q[3];
+    h q[0]; h q[1]; h q[2]; h q[3];
+}
+c = measure q;</pre>
+ <p class="note">Bitstrings are displayed as q[3]q[2]q[1]q[0]. The X gates on q[0] and q[2] map the target to the all-ones state for the multi-controlled Z.</p>
+</section>
+<section class="panel">
+ <h2>Speed-of-light globe · separate physical reference</h2>
+ <canvas id="globe" width="760" height="420"></canvas>
+ <div class="metrics">
+  <div class="metric"><b>299,792,458</b><span>m/s · speed of light in vacuum</span></div>
+  <div class="metric"><b>~133.6 ms</b><span>Light around Earth's equator</span></div>
+  <div class="metric"><b>~42.5 ms</b><span>Light across Earth's diameter</span></div>
+ </div>
+ <p class="note">This animation visualizes light traveling around a simplified Earth. It is not a quantum signal path and does not represent Grover runtime.</p>
+</section>
+<section class="panel">
+ <h2>What the result means</h2>
+ <p>At iteration 3, the ideal statevector assigns approximately <b class="ok">96.13%</b> probability to measuring <b>|0101⟩</b>. The other 15 outcomes share approximately 3.87%.</p>
+ <p>That is a probability, not a guarantee: a single measurement can still return another bitstring. Repeated ideal runs would return the target about 96 times per 100 trials on average.</p>
+ <p class="note">Execution label: LOCAL STATEVECTOR WALKTHROUGH. No IBM QPU call is made. Hardware execution requires configured credentials, a backend, transpilation, and a real job receipt.</p>
+</section>
+</div>
+<footer>AE.QUANTUM.GRANITE.CRYPTIC · Convergence 1.0 · Deterministic local visualization · No external assets or network calls</footer>
+</main>
+<script>
+const N=16, target=5;
+let iteration=0;
+function distribution(k){
+  // Exact Grover amplitudes for one marked item in a 16-state search space.
+  const theta=Math.asin(1/4);
+  const good=Math.sin((2*k+1)*theta);
+  const bad=Math.cos((2*k+1)*theta)/Math.sqrt(15);
+  return Array.from({length:N},(_,i)=>i===target?good*good:bad*bad);
+}
+function render(){
+ const probs=distribution(iteration);
+ document.getElementById('prob').textContent=(probs[target]*100).toFixed(4)+'%';
+ document.getElementById('iter').textContent=iteration+' / 3';
+ document.getElementById('slider').value=iteration;
+ document.getElementById('bars').innerHTML='';
+ probs.forEach((p,i)=>{
+  const box=document.createElement('div');box.className='barbox';
+  const track=document.createElement('div');track.className='track';
+  const bar=document.createElement('div');bar.className='bar'+(i===target?' target':'');
+  bar.style.height=(p*100)+'%';track.appendChild(bar);
+  const bit=document.createElement('div');bit.className='bit';bit.textContent=i.toString(2).padStart(4,'0');
+  const pct=document.createElement('div');pct.className='pct';pct.textContent=(p*100).toFixed(p>=.1?1:2)+'%';
+  box.append(track,bit,pct);document.getElementById('bars').appendChild(box);
+ });
+ const labels=[
+  'Uniform superposition · before oracle',
+  'Iteration 1 · oracle marks target; diffuser amplifies it',
+  'Iteration 2 · amplitude amplification continues',
+  'Iteration 3 · target probability reaches its peak for this circuit'
+ ];
+ const explain=[
+  'All 16 states begin with equal probability: 1/16 = 6.25% each.',
+  'After one oracle–diffuser pair, the target probability is about 47.27%.',
+  'After two pairs, the target probability is about 90.82%.',
+  'After three pairs, the target probability is 96.1319%; the remaining 3.8681% is distributed among the other states.'
+ ];
+ document.getElementById('step').textContent=labels[iteration];
+ document.getElementById('explain').textContent=explain[iteration];
+ document.getElementById('back').disabled=iteration===0;
+ document.getElementById('next').disabled=iteration===3;
+}
+document.getElementById('back').onclick=()=>{iteration=Math.max(0,iteration-1);render()};
+document.getElementById('next').onclick=()=>{iteration=Math.min(3,iteration+1);render()};
+document.getElementById('reset').onclick=()=>{iteration=0;render()};
+document.getElementById('slider').oninput=e=>{iteration=+e.target.value;render()};
+render();
+
+// Self-contained stylized globe and a light pulse; illustration is not a QPU visualization.
+const canvas=document.getElementById('globe'),ctx=canvas.getContext('2d');
+let phase=0;
+function globe(){
+ const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,R=142;
+ ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#263653';ctx.lineWidth=1;
+ for(let r=R+18;r<R+70;r+=18){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke()}
+ const grad=ctx.createRadialGradient(cx-45,cy-55,10,cx,cy,R);
+ grad.addColorStop(0,'#287b99');grad.addColorStop(.65,'#12516d');grad.addColorStop(1,'#081b32');
+ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+ ctx.strokeStyle='#5cc9d6';ctx.globalAlpha=.45;
+ for(let x=-R;x<=R;x+=35){ctx.beginPath();ctx.ellipse(cx,cy,x===0?15:Math.sqrt(Math.max(1,R*R-x*x)),R,0,0,Math.PI*2);ctx.stroke()}
+ for(let y=-R+35;y<R;y+=35){ctx.beginPath();ctx.ellipse(cx,cy,R,Math.sqrt(R*R-y*y),0,0,Math.PI*2);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // Abstract landmasses, intentionally schematic.
+ ctx.fillStyle='#3b9b79';
+ [[-55,-48,52,25],[-12,-8,38,62],[62,-52,42,24],[85,38,28,43],[-92,48,25,18]].forEach(([x,y,rx,ry])=>{ctx.beginPath();ctx.ellipse(cx+x,cy+y,rx,ry,-.5,0,Math.PI*2);ctx.fill()});
+ ctx.restore();
+ const a=phase;
+ const px=cx+R*Math.cos(a),py=cy+R*Math.sin(a)*.58;
+ ctx.strokeStyle='#ffcc00';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R+5,a-.48,a);ctx.stroke();
+ ctx.fillStyle='#ffcc00';ctx.shadowColor='#ffcc00';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#eaf4ff';ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('EARTH · SCHEMATIC',cx,cy+R+35);
+ phase+=.012;requestAnimationFrame(globe);
+}
+globe();
+</script>
+</body>
+</html>

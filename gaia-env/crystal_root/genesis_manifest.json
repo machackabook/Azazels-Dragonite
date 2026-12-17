@@ -1,0 +1,19 @@
+{
+  "schema": "ae.crystal.root.v1",
+  "rootId": "AE.CRYSTAL.ROOT",
+  "policyVersion": "1.0.0",
+  "treeSchema": "ae.crystal.merkle.sha256.domain-sep.v1",
+  "signatureAlgorithm": "Ed25519",
+  "createdAtIso": "2026-12-17T20:22:53.304Z",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA5/h/R4F42ChGRcPT46uHr6ShET7gew4w31POfXgNxC8=\n-----END PUBLIC KEY-----\n",
+  "publicKeyFingerprintSha256": "99e9a9b0c8e616f5f86a906643178ebde4278fbbefa5cb5d9018125cfa4f8b90",
+  "invariant": "No project inherits trust merely by existing beneath the root.",
+  "trustFormula": "Trust = Authenticated Lineage + Verified Dependencies + Authorized Execution + Independent Evidence",
+  "doctrine": {
+    "boundary": "Nothing executes beyond its time.",
+    "capacity": "Nothing claims capacity without measurement.",
+    "correctness": "Nothing claims correctness without verification."
+  },
+  "genesisDigestSha256": "8207fdd38d04d1322859b5093803fb59939487ac372583e9062fb58484d8fbf5",
+  "genesisSignatureBase64": "sLZXTbtaQ1hmzc2qIHBWSZsCMZOp17nWa0XIecYTT3qHyE92jKLxaXMRqYBX/IlOYLWQvMcq3XmINOjmBn6aDw=="
+}
