@@ -1,0 +1,107 @@
+{
+  "system": "NEXUS_IO_KOMPRESS",
+  "version": "1.0",
+  "executedAtIso": "2026-12-17T22:16:29.417Z",
+  "runtime": {
+    "executor": "python3_subprocess",
+    "pythonDetected": true,
+    "bunDetected": true,
+    "uvDetected": false,
+    "dualRuntimeCrossCheck": true,
+    "note": "Executed directly via Python 3.11.2 (uv not installed on host; bun 1.4.5) and cross-checked bit-for-bit against Node/TS."
+  },
+  "transport": {
+    "encoding": "R",
+    "original_bytes": 15,
+    "transferred_bytes": 15,
+    "saved_bytes": 0,
+    "compression_ratio": 1,
+    "frame_header_hex": "52000000000000000f",
+    "zlib_level": 1
+  },
+  "cryptography": {
+    "sha256": "c07d68a62905b52ce941eb74eb2ce62d108b15bb6d0afa6eac2e014e7e7834e8",
+    "sha256_verified": true,
+    "sha256_format": {
+      "format": "SHA256_CANDIDATE",
+      "valid_hex_format": true,
+      "characters": 64
+    },
+    "md5_legacy": "abe9543b232296fd92b2377242371817",
+    "md5_format": {
+      "format": "MD5_CANDIDATE",
+      "valid_hex_format": true,
+      "characters": 32
+    }
+  },
+  "reversible_arx": {
+    "roundtrip_verified": true,
+    "state_words": 8,
+    "word_size": 32,
+    "is_cryptographic_hash": false,
+    "initial_hex": "1234567887654321abcdef0110fedcba5555aaaaaaaa55551111222233334444",
+    "peak_forward_hex": "b931b7883ad44b57d8dd3960fcbad5ba607cf11d9874aa3a3da1a77fe47b12e8",
+    "recovered_hex": "1234567887654321abcdef0110fedcba5555aaaaaaaa55551111222233334444",
+    "round_trace": [
+      {
+        "direction": "INITIAL",
+        "step": 0,
+        "constantHex": "00000000",
+        "stateHex": "1234567887654321abcdef0110fedcba5555aaaaaaaa55551111222233334444"
+      },
+      {
+        "direction": "FORWARD",
+        "step": 1,
+        "constantHex": "11111111",
+        "stateHex": "b94300eaafceafa5864b498e79c1a65af9f7e5c410bdacc8f798c6febf9ecb40"
+      },
+      {
+        "direction": "FORWARD",
+        "step": 2,
+        "constantHex": "22222222",
+        "stateHex": "eedfbdf4488e2d74674b7dc645a4b8a89d96abf041ae922a4b910ccd8127d259"
+      },
+      {
+        "direction": "FORWARD",
+        "step": 3,
+        "constantHex": "33333333",
+        "stateHex": "7759a93120c8632cc247a833b937652af933594e7cd20897d6e5d108a8a7db27"
+      },
+      {
+        "direction": "FORWARD",
+        "step": 4,
+        "constantHex": "44444444",
+        "stateHex": "b931b7883ad44b57d8dd3960fcbad5ba607cf11d9874aa3a3da1a77fe47b12e8"
+      },
+      {
+        "direction": "BACKWARD",
+        "step": 1,
+        "constantHex": "44444444",
+        "stateHex": "7759a93120c8632cc247a833b937652af933594e7cd20897d6e5d108a8a7db27"
+      },
+      {
+        "direction": "BACKWARD",
+        "step": 2,
+        "constantHex": "33333333",
+        "stateHex": "eedfbdf4488e2d74674b7dc645a4b8a89d96abf041ae922a4b910ccd8127d259"
+      },
+      {
+        "direction": "BACKWARD",
+        "step": 3,
+        "constantHex": "22222222",
+        "stateHex": "b94300eaafceafa5864b498e79c1a65af9f7e5c410bdacc8f798c6febf9ecb40"
+      },
+      {
+        "direction": "BACKWARD",
+        "step": 4,
+        "constantHex": "11111111",
+        "stateHex": "1234567887654321abcdef0110fedcba5555aaaaaaaa55551111222233334444"
+      }
+    ]
+  },
+  "performance": {
+    "processing_seconds": 0.00023761,
+    "total_pipeline_ms": 209.585
+  },
+  "status": "PASS"
+}

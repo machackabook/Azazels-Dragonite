@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   Cpu,
+  Diamond,
   Droplets,
   FileCode2,
   Fingerprint,
@@ -20,6 +21,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   XCircle,
+  Link2,
+  Globe,
 } from 'lucide-react';
 import {
   CRYSTAL_BRANCH_ORDER,
@@ -32,16 +35,21 @@ import {
   verifyInclusionProofIndependently,
 } from '../engine/crystalRoot';
 import { AdamTier6GatePanel } from './AdamTier6GatePanel';
+import { DualLoopTopologyVisualizer } from './DualLoopTopologyVisualizer';
+import { CryptographicDaisyChainPanel } from './CryptographicDaisyChainPanel';
 
 interface CrystalRootConsoleProps {
   onClose: () => void;
+  onOpenWorldEngine?: () => void;
   onOpenVoidWorkspace: () => void;
   onOpenQuantumConsole: () => void;
   onOpenCrypticObservatory: () => void;
   onOpenDiidSentinel: () => void;
+  onOpenTerrasphereAtlas?: () => void;
+  addLog?: (entry: any) => void;
 }
 
-type CrystalTab = 'adam_tier6' | 'genesis' | 'merkle' | 'watering' | 'verify' | 'roadmap';
+type CrystalTab = 'adam_tier6' | 'dual_loop' | 'daisy_chain' | 'genesis' | 'merkle' | 'watering' | 'verify' | 'roadmap';
 
 interface BrowserProofCheck {
   leafId: string;
@@ -87,10 +95,13 @@ function formatBytes(bytes: number): string {
 
 export const CrystalRootConsole: React.FC<CrystalRootConsoleProps> = ({
   onClose,
+  onOpenWorldEngine,
   onOpenVoidWorkspace,
   onOpenQuantumConsole,
   onOpenCrypticObservatory,
   onOpenDiidSentinel,
+  onOpenTerrasphereAtlas,
+  addLog,
 }) => {
   const [activeTab, setActiveTab] = useState<CrystalTab>('adam_tier6');
   const [snapshot, setSnapshot] = useState<CrystalRootSnapshot | null>(null);
@@ -335,6 +346,16 @@ export const CrystalRootConsole: React.FC<CrystalRootConsoleProps> = ({
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
+          {onOpenWorldEngine && (
+            <button
+              type="button"
+              onClick={onOpenWorldEngine}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-slate-300/35 text-xs text-slate-100"
+            >
+              <Diamond className="w-3.5 h-3.5 text-sky-300" />
+              <span className="hidden sm:inline">World Engine</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenVoidWorkspace}
@@ -367,6 +388,16 @@ export const CrystalRootConsole: React.FC<CrystalRootConsoleProps> = ({
             <Fingerprint className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Sovereign Seal</span>
           </button>
+          {onOpenTerrasphereAtlas && (
+            <button
+              type="button"
+              onClick={onOpenTerrasphereAtlas}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500 text-xs text-cyan-300 font-bold shadow-[0_0_10px_rgba(6,182,212,0.3)]"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Terrasphere Atlas</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -375,6 +406,8 @@ export const CrystalRootConsole: React.FC<CrystalRootConsoleProps> = ({
         {(
           [
             { id: 'adam_tier6', label: 'Tier VI: ADAM Gate', icon: ShieldAlert },
+            { id: 'dual_loop', label: 'Dual-Loop Topology', icon: Orbit },
+            { id: 'daisy_chain', label: 'Daisy-Chain Ledger', icon: Link2 },
             { id: 'genesis', label: 'Genesis & Tiers (0–VI)', icon: Lock },
             { id: 'merkle', label: '4-Branch Merkle & Proofs', icon: GitBranch },
             { id: 'watering', label: 'Watering & TDoc Orchestra', icon: Droplets },
@@ -424,7 +457,15 @@ export const CrystalRootConsole: React.FC<CrystalRootConsoleProps> = ({
                   TAB 0: CRYSTALLINE TIER VI — ADAM VERIFICATION GATE
                  ============================================================ */}
               {activeTab === 'adam_tier6' && (
-                <AdamTier6GatePanel snapshot={snapshot} onRefreshSnapshot={loadSnapshot} />
+                <AdamTier6GatePanel snapshot={snapshot} onRefreshSnapshot={loadSnapshot} addLog={addLog ?? ((l) => console.log(l))} />
+              )}
+
+              {activeTab === 'dual_loop' && (
+                <DualLoopTopologyVisualizer snapshot={snapshot} onRefreshSnapshot={loadSnapshot} addLog={addLog ?? ((l) => console.log(l))} />
+              )}
+
+              {activeTab === 'daisy_chain' && (
+                <CryptographicDaisyChainPanel snapshot={snapshot} onRefreshSnapshot={loadSnapshot} addLog={addLog ?? ((l) => console.log(l))} />
               )}
 
               {/* ============================================================

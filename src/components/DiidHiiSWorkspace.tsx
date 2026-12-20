@@ -28,10 +28,16 @@ import {
   Database,
   Eye,
   EyeOff,
-  Orbit
+  Orbit,
+  Filter
 } from 'lucide-react';
 import { BiometricCameraFeed } from './BiometricCameraFeed';
 import { WebAuthnCryptPrompt } from './WebAuthnCryptPrompt';
+import { VaultShieldAnimator } from './VaultShieldAnimator';
+import { PandoraVaultPanel } from './PandoraVaultPanel';
+import { PfConfRuleEditor } from './PfConfRuleEditor';
+import { AdamTier6GatePanel } from './AdamTier6GatePanel';
+import { CrystalRootSnapshot } from '../engine/crystalRoot';
 
 interface DiidHiiSWorkspaceProps {
   addLog: (entry: any) => void;
@@ -46,6 +52,24 @@ export const DiidHiiSWorkspace: React.FC<DiidHiiSWorkspaceProps> = ({ addLog }) 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [webauthnPromptOpen, setWebauthnPromptOpen] = useState<boolean>(false);
+  const [sealTab, setSealTab] = useState<'vault' | 'pf_editor' | 'adam_v2' | 'ledger'>('vault');
+  const [crystalSnapshot, setCrystalSnapshot] = useState<CrystalRootSnapshot | null>(null);
+
+  const fetchCrystalSnapshot = async () => {
+    try {
+      const res = await fetch('/api/crystal/root');
+      const data = await res.json();
+      if (res.ok) {
+        setCrystalSnapshot(data);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch crystal snapshot:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchCrystalSnapshot();
+  }, []);
 
   // Filter & Vault Management State
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -406,335 +430,414 @@ export const DiidHiiSWorkspace: React.FC<DiidHiiSWorkspaceProps> = ({ addLog }) 
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Real-Time Biometric Camera Feed Sentinel */}
-          <BiometricCameraFeed 
-            addLog={addLog} 
-            onPresenceVerified={(receipt) => {
-              if (receipt) setLastReceipt(receipt);
-              fetchLedger();
-            }} 
-          />
+          {/* Sovereign Seal Sub-Navigation Tabs */}
+          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+            <button
+              type="button"
+              onClick={() => setSealTab('vault')}
+              className={`px-4 py-2 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                sealTab === 'vault'
+                  ? 'bg-cyan-950/80 border border-cyan-500/50 text-cyan-300 shadow-lg shadow-cyan-950/30'
+                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Lock className="w-4 h-4" />
+              <span>Vault & Shield ({vault.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSealTab('pf_editor')}
+              className={`px-4 py-2 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                sealTab === 'pf_editor'
+                  ? 'bg-cyan-950/80 border border-cyan-500/50 text-cyan-300 shadow-lg shadow-cyan-950/30'
+                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Filter className="w-4 h-4" />
+              <span>pf.conf Air Gap Editor</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSealTab('adam_v2')}
+              className={`px-4 py-2 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                sealTab === 'adam_v2'
+                  ? 'bg-cyan-950/80 border border-cyan-500/50 text-cyan-300 shadow-lg shadow-cyan-950/30'
+                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <ShieldAlert className="w-4 h-4 text-cyan-400" />
+              <span>ADAM v2 Policy Evaluator</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSealTab('ledger')}
+              className={`px-4 py-2 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                sealTab === 'ledger'
+                  ? 'bg-cyan-950/80 border border-cyan-500/50 text-cyan-300 shadow-lg shadow-cyan-950/30'
+                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Activity className="w-4 h-4" />
+              <span>R(θ)² Pipeline & Ledger</span>
+            </button>
+          </div>
 
-          {/* Unlocked Controls & R(θ)² Verification Pipeline */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-6 shadow-xl">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
-                    DIID ACTIVE & VERIFIED
-                  </span>
-                  <span className="text-xs font-mono text-slate-400">
-                    {identity?.diid} ({identity?.deviceName})
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold font-mono text-white">
-                  R(θ)² = exp(2θJ) Dual-Phase Verification Pipeline
-                </h3>
+          {sealTab === 'pf_editor' && (
+            <PfConfRuleEditor addLog={addLog} />
+          )}
+
+          {sealTab === 'adam_v2' && crystalSnapshot && (
+            <AdamTier6GatePanel snapshot={crystalSnapshot} onRefreshSnapshot={fetchCrystalSnapshot} addLog={addLog} />
+          )}
+
+          {sealTab === 'vault' && (
+            <div className="space-y-6">
+              {/* Animated Vault Shield Banner & Biometric WebAuthn Mount Gateway */}
+              <div className="space-y-6">
+                <VaultShieldAnimator
+                  isMounted={unlocked}
+                  onToggleMount={() => setUnlocked(false)}
+                  vaultCount={vault.length}
+                />
+                
+                <PandoraVaultPanel />
               </div>
 
-              <div className="flex items-center gap-3 w-full lg:w-auto">
-                <button
-                  onClick={handleRunSeqVerification}
-                  disabled={isVerifyingSeq}
-                  className={`px-5 py-3 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-lg ${
-                    isVerifyingSeq
-                      ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.3)]'
-                  }`}
-                >
-                  {isVerifyingSeq ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
-                  <span>{isVerifyingSeq ? `Running Pipeline (${seqProgress}%)` : 'Run 10s Dual-Phase SEQ² Verification'}</span>
-                </button>
+              {/* Everything Vault Explorer & Management */}
+              <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5 shadow-xl">
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-bold font-mono text-white flex items-center gap-2">
+                      <Database className="w-5 h-5 text-cyan-400" />
+                      <span>Everything Encrypted Vault (AES-256-GCM)</span>
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Securely store and autofill API keys, passwords, IDs, driver licenses, credit cards, contacts, and custom documents.
+                    </p>
+                  </div>
 
-                <button
-                  onClick={() => setShowLearnerCode(!showLearnerCode)}
-                  className="px-4 py-3 rounded-xl font-mono text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-2 transition-all cursor-pointer"
-                >
-                  <Terminal className="w-4 h-4 text-cyan-400" />
-                  <span>{showLearnerCode ? 'Hide Learner Code' : 'View Learner Code Structure'}</span>
-                </button>
+                  <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <input
+                      type="text"
+                      placeholder="Search vault records..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-white focus:outline-none focus:border-cyan-500 w-full sm:w-64"
+                    />
+
+                    <button
+                      onClick={() => setShowAddVaultModal(true)}
+                      className="px-4 py-2 rounded-xl font-mono text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add Vault Item</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Category Filter Buttons */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-mono">
+                  {[
+                    { id: 'all', label: 'All Records' },
+                    { id: 'api_key', label: 'API Keys' },
+                    { id: 'password', label: 'Passwords' },
+                    { id: 'gov_id', label: 'Gov IDs' },
+                    { id: 'driver_license', label: 'Driver Licenses' },
+                    { id: 'debit_card', label: 'Cards' },
+                    { id: 'phone_ledger', label: 'Phone Ledger' },
+                    { id: 'autofill_profile', label: 'Autofill' },
+                    { id: 'document', label: 'Documents' },
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        selectedCategory === cat.id
+                          ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                          : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Vault Records Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left font-mono text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 text-[11px] uppercase">
+                        <th className="py-3 px-3">Label / Record</th>
+                        <th className="py-3 px-3">Category</th>
+                        <th className="py-3 px-3">Metadata Summary</th>
+                        <th className="py-3 px-3">NEXUS Receipt ID</th>
+                        <th className="py-3 px-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {filteredVault.map((item) => (
+                        <tr key={item.id} className="hover:bg-slate-950/60 transition-colors">
+                          <td className="py-3 px-3 font-bold text-white">
+                            <div className="flex items-center gap-2">
+                              <FileText className="w-4 h-4 text-cyan-400 shrink-0" />
+                              <span>{item.label}</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-3">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-cyan-300 uppercase">
+                              {item.category.replace('_', ' ')}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-slate-300">
+                            {item.metadataSummary}
+                          </td>
+                          <td className="py-3 px-3 text-cyan-400 text-[11px]">
+                            {item.receiptId}
+                          </td>
+                          <td className="py-3 px-3 text-right space-x-2">
+                            <button
+                              onClick={() => toggleReveal(item.id)}
+                              className="p-1.5 hover:text-cyan-400 text-slate-400 transition-colors cursor-pointer"
+                              title="Reveal / Hide Payload"
+                            >
+                              {revealedIds[item.id] ? <EyeOff className="w-4 h-4 text-amber-400" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                            <button
+                              onClick={() => {
+                                navigator.clipboard.writeText(item.label + ' - ' + item.metadataSummary);
+                                addLog({ level: 'info', message: `Copied vault record '${item.label}' to clipboard.`, phase: 'DIID HiiS' });
+                              }}
+                              className="p-1.5 hover:text-cyan-400 text-slate-400 transition-colors cursor-pointer"
+                              title="Copy payload"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteVaultRecord(item.id)}
+                              className="p-1.5 hover:text-red-400 text-slate-400 transition-colors cursor-pointer"
+                              title="Securely shred record"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                      {filteredVault.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-slate-500">
+                            No encrypted vault records found matching filters.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Revealed Payload Detail Expansion */}
+                {Object.entries(revealedIds).some(([_, v]) => v) && (
+                  <div className="p-4 rounded-xl bg-black border border-cyan-500/30 space-y-2 font-mono text-xs">
+                    <div className="text-cyan-400 font-bold flex items-center justify-between">
+                      <span>AES-256-GCM Decrypted Enclave View</span>
+                      <button onClick={() => setRevealedIds({})} className="text-slate-400 hover:text-white">Close</button>
+                    </div>
+                    {Object.entries(revealedIds)
+                      .filter(([_, v]) => v)
+                      .map(([id]) => {
+                        const rec = vault.find((v) => v.id === id);
+                        if (!rec) return null;
+                        return (
+                          <div key={id} className="p-3 rounded bg-slate-900 border border-slate-800 text-emerald-400 space-y-1">
+                            <div><strong>Record:</strong> {rec.label}</div>
+                            <div><strong>Ciphertext:</strong> <code className="text-cyan-300">{rec.ciphertext}</code></div>
+                            <div><strong>IV / AuthTag:</strong> {rec.iv} / {rec.authTag}</div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
               </div>
             </div>
+          )}
 
-            {/* Progress / Phase Status Bar */}
-            {isVerifyingSeq && (
-              <div className="space-y-2 p-4 rounded-xl bg-black/80 border border-cyan-500/30">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-cyan-400 font-bold animate-pulse">Stage: {seqPhase}</span>
-                  <span className="text-slate-300">{seqProgress}% complete</span>
+          {sealTab === 'ledger' && (
+            <div className="space-y-6">
+              {/* Real-Time Biometric Camera Feed Sentinel */}
+              <BiometricCameraFeed 
+                addLog={addLog} 
+                onPresenceVerified={(receipt) => {
+                  if (receipt) setLastReceipt(receipt);
+                  fetchLedger();
+                }} 
+              />
+
+              {/* Unlocked Controls & R(θ)² Verification Pipeline */}
+              <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-6 shadow-xl">
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
+                        DIID ACTIVE & VERIFIED
+                      </span>
+                      <span className="text-xs font-mono text-slate-400">
+                        {identity?.diid} ({identity?.deviceName})
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold font-mono text-white">
+                      R(θ)² = exp(2θJ) Dual-Phase Verification Pipeline
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-3 w-full lg:w-auto">
+                    <button
+                      onClick={handleRunSeqVerification}
+                      disabled={isVerifyingSeq}
+                      className={`px-5 py-3 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-lg ${
+                        isVerifyingSeq
+                          ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
+                          : 'bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.3)]'
+                      }`}
+                    >
+                      {isVerifyingSeq ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
+                      <span>{isVerifyingSeq ? `Running Pipeline (${seqProgress}%)` : 'Run 10s Dual-Phase SEQ² Verification'}</span>
+                    </button>
+
+                    <button
+                      onClick={() => setShowLearnerCode(!showLearnerCode)}
+                      className="px-4 py-3 rounded-xl font-mono text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-2 transition-all cursor-pointer"
+                    >
+                      <Terminal className="w-4 h-4 text-cyan-400" />
+                      <span>{showLearnerCode ? 'Hide Learner Code' : 'View Learner Code Structure'}</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300"
-                    style={{ width: `${seqProgress}%` }}
-                  />
-                </div>
+
+                {/* Progress / Phase Status Bar */}
+                {isVerifyingSeq && (
+                  <div className="space-y-2 p-4 rounded-xl bg-black/80 border border-cyan-500/30">
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-cyan-400 font-bold animate-pulse">Stage: {seqPhase}</span>
+                      <span className="text-slate-300">{seqProgress}% complete</span>
+                    </div>
+                    <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300"
+                        style={{ width: `${seqProgress}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* NEXUS_RECEIPT Display Banner */}
+                {lastReceipt && (
+                  <div className="p-4 rounded-xl bg-cyan-950/30 border border-cyan-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-cyan-400 font-bold">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        <span>LATEST NEXUS_RECEIPT ATTESTED</span>
+                      </div>
+                      <div className="text-slate-300">
+                        Receipt ID: <strong className="text-white">{lastReceipt.receiptId}</strong>
+                      </div>
+                      <div className="text-slate-400 text-[11px] truncate max-w-xl">
+                        HMAC Signature: <code className="text-cyan-300">{lastReceipt.hmacSignature}</code> | Trace: <code className="text-slate-300">{lastReceipt.so2Trace}</code>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(JSON.stringify(lastReceipt, null, 2));
+                        addLog({ level: 'info', message: 'NEXUS_RECEIPT copied to clipboard.', phase: 'DIID HiiS' });
+                      }}
+                      className="px-3 py-1.5 rounded bg-slate-900 border border-cyan-800 hover:bg-slate-800 text-cyan-300 flex items-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Receipt</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Learner Code Structure Drawer */}
+                {showLearnerCode && (
+                  <div className="p-5 rounded-xl bg-black/90 border border-slate-800 space-y-3 font-mono text-xs">
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                      <span className="text-cyan-400 font-bold flex items-center gap-2">
+                        <FileText className="w-4 h-4" />
+                        <span>ContinuousNeuralGeometricLearner (Python/TypeScript Core Architecture)</span>
+                      </span>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(pythonLearnerCode);
+                          setCopiedCode(true);
+                          setTimeout(() => setCopiedCode(false), 2000);
+                        }}
+                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedCode ? 'Copied Code' : 'Copy Code'}</span>
+                      </button>
+                    </div>
+                    <pre className="text-slate-300 overflow-x-auto max-h-72 p-2 bg-slate-950/80 rounded border border-slate-900 leading-relaxed text-[11px]">
+                      {pythonLearnerCode}
+                    </pre>
+                  </div>
+                )}
               </div>
-            )}
 
-            {/* NEXUS_RECEIPT Display Banner */}
-            {lastReceipt && (
-              <div className="p-4 rounded-xl bg-cyan-950/30 border border-cyan-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-cyan-400 font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>LATEST NEXUS_RECEIPT ATTESTED</span>
+              {/* Append-Only Hash-Chained Ledger Viewer */}
+              <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-bold font-mono text-white flex items-center gap-2">
+                      <Hash className="w-5 h-5 text-cyan-400" />
+                      <span>Append-Only Hash-Chained Audit Ledger (JSONL)</span>
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Every verification step, vault mutation, and unlock event is immutably linked via cryptographic previous hash pointers.
+                    </p>
                   </div>
-                  <div className="text-slate-300">
-                    Receipt ID: <strong className="text-white">{lastReceipt.receiptId}</strong>
-                  </div>
-                  <div className="text-slate-400 text-[11px] truncate max-w-xl">
-                    HMAC Signature: <code className="text-cyan-300">{lastReceipt.hmacSignature}</code> | Trace: <code className="text-slate-300">{lastReceipt.so2Trace}</code>
-                  </div>
-                </div>
 
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(JSON.stringify(lastReceipt, null, 2));
-                    addLog({ level: 'info', message: 'NEXUS_RECEIPT copied to clipboard.', phase: 'DIID HiiS' });
-                  }}
-                  className="px-3 py-1.5 rounded bg-slate-900 border border-cyan-800 hover:bg-slate-800 text-cyan-300 flex items-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Receipt</span>
-                </button>
-              </div>
-            )}
-
-            {/* Learner Code Structure Drawer */}
-            {showLearnerCode && (
-              <div className="p-5 rounded-xl bg-black/90 border border-slate-800 space-y-3 font-mono text-xs">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                  <span className="text-cyan-400 font-bold flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    <span>ContinuousNeuralGeometricLearner (Python/TypeScript Core Architecture)</span>
-                  </span>
                   <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(pythonLearnerCode);
-                      setCopiedCode(true);
-                      setTimeout(() => setCopiedCode(false), 2000);
-                    }}
-                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 cursor-pointer"
+                    onClick={fetchLedger}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 cursor-pointer"
                   >
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedCode ? 'Copied Code' : 'Copy Code'}</span>
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Refresh Ledger</span>
                   </button>
                 </div>
-                <pre className="text-slate-300 overflow-x-auto max-h-72 p-2 bg-slate-950/80 rounded border border-slate-900 leading-relaxed text-[11px]">
-                  {pythonLearnerCode}
-                </pre>
-              </div>
-            )}
-          </div>
 
-          {/* Everything Vault Explorer & Management */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5 shadow-xl">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-lg font-bold font-mono text-white flex items-center gap-2">
-                  <Database className="w-5 h-5 text-cyan-400" />
-                  <span>Everything Encrypted Vault (AES-256-GCM)</span>
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Securely store and autofill API keys, passwords, IDs, driver licenses, credit cards, contacts, and custom documents.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                <input
-                  type="text"
-                  placeholder="Search vault records..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-white focus:outline-none focus:border-cyan-500 w-full sm:w-64"
-                />
-
-                <button
-                  onClick={() => setShowAddVaultModal(true)}
-                  className="px-4 py-2 rounded-xl font-mono text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Vault Item</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Category Filter Buttons */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-mono">
-              {[
-                { id: 'all', label: 'All Records' },
-                { id: 'api_key', label: 'API Keys' },
-                { id: 'password', label: 'Passwords' },
-                { id: 'gov_id', label: 'Gov IDs' },
-                { id: 'driver_license', label: 'Driver Licenses' },
-                { id: 'debit_card', label: 'Cards' },
-                { id: 'phone_ledger', label: 'Phone Ledger' },
-                { id: 'autofill_profile', label: 'Autofill' },
-                { id: 'document', label: 'Documents' },
-              ].map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    selectedCategory === cat.id
-                      ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
-                      : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Vault Records Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 text-[11px] uppercase">
-                    <th className="py-3 px-3">Label / Record</th>
-                    <th className="py-3 px-3">Category</th>
-                    <th className="py-3 px-3">Metadata Summary</th>
-                    <th className="py-3 px-3">NEXUS Receipt ID</th>
-                    <th className="py-3 px-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {filteredVault.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-950/60 transition-colors">
-                      <td className="py-3 px-3 font-bold text-white">
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-cyan-400 shrink-0" />
-                          <span>{item.label}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-cyan-300 uppercase">
-                          {item.category.replace('_', ' ')}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-slate-300">
-                        {item.metadataSummary}
-                      </td>
-                      <td className="py-3 px-3 text-cyan-400 text-[11px]">
-                        {item.receiptId}
-                      </td>
-                      <td className="py-3 px-3 text-right space-x-2">
-                        <button
-                          onClick={() => toggleReveal(item.id)}
-                          className="p-1.5 hover:text-cyan-400 text-slate-400 transition-colors cursor-pointer"
-                          title="Reveal / Hide Payload"
-                        >
-                          {revealedIds[item.id] ? <EyeOff className="w-4 h-4 text-amber-400" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(item.label + ' - ' + item.metadataSummary);
-                            addLog({ level: 'info', message: `Copied vault record '${item.label}' to clipboard.`, phase: 'DIID HiiS' });
-                          }}
-                          className="p-1.5 hover:text-cyan-400 text-slate-400 transition-colors cursor-pointer"
-                          title="Copy payload"
-                        >
-                          <Copy className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteVaultRecord(item.id)}
-                          className="p-1.5 hover:text-red-400 text-slate-400 transition-colors cursor-pointer"
-                          title="Securely shred record"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {filteredVault.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500">
-                        No encrypted vault records found matching filters.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Revealed Payload Detail Expansion */}
-            {Object.entries(revealedIds).some(([_, v]) => v) && (
-              <div className="p-4 rounded-xl bg-black border border-cyan-500/30 space-y-2 font-mono text-xs">
-                <div className="text-cyan-400 font-bold flex items-center justify-between">
-                  <span>AES-256-GCM Decrypted Enclave View</span>
-                  <button onClick={() => setRevealedIds({})} className="text-slate-400 hover:text-white">Close</button>
+                <div className="overflow-x-auto max-h-96">
+                  <table className="w-full text-left font-mono text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 text-[11px] uppercase sticky top-0 bg-slate-900">
+                        <th className="py-2.5 px-3">Seq</th>
+                        <th className="py-2.5 px-3">Timestamp</th>
+                        <th className="py-2.5 px-3">Event Type</th>
+                        <th className="py-2.5 px-3">AI Verdict</th>
+                        <th className="py-2.5 px-3">Entry Hash</th>
+                        <th className="py-2.5 px-3">Receipt ID</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {ledger.slice().reverse().map((entry) => (
+                        <tr key={entry.seq} className="hover:bg-slate-950/60 transition-colors">
+                          <td className="py-2.5 px-3 font-bold text-cyan-400">#{entry.seq}</td>
+                          <td className="py-2.5 px-3 text-slate-400 text-[11px]">{entry.timestamp.replace('T', ' ').substring(0, 19)}</td>
+                          <td className="py-2.5 px-3 font-bold text-white">{entry.eventType}</td>
+                          <td className="py-2.5 px-3">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
+                              {entry.aiVerdict}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-400 text-[11px] truncate max-w-[140px]">{entry.entryHash}</td>
+                          <td className="py-2.5 px-3 text-cyan-300 font-bold">{entry.nexusReceipt.receiptId}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-                {Object.entries(revealedIds)
-                  .filter(([_, v]) => v)
-                  .map(([id]) => {
-                    const rec = vault.find((v) => v.id === id);
-                    if (!rec) return null;
-                    return (
-                      <div key={id} className="p-3 rounded bg-slate-900 border border-slate-800 text-emerald-400 space-y-1">
-                        <div><strong>Record:</strong> {rec.label}</div>
-                        <div><strong>Ciphertext:</strong> <code className="text-cyan-300">{rec.ciphertext}</code></div>
-                        <div><strong>IV / AuthTag:</strong> {rec.iv} / {rec.authTag}</div>
-                      </div>
-                    );
-                  })}
               </div>
-            )}
-          </div>
-
-          {/* Append-Only Hash-Chained Ledger Viewer */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold font-mono text-white flex items-center gap-2">
-                  <Hash className="w-5 h-5 text-cyan-400" />
-                  <span>Append-Only Hash-Chained Audit Ledger (JSONL)</span>
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Every verification step, vault mutation, and unlock event is immutably linked via cryptographic previous hash pointers.
-                </p>
-              </div>
-
-              <button
-                onClick={fetchLedger}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Refresh Ledger</span>
-              </button>
             </div>
-
-            <div className="overflow-x-auto max-h-96">
-              <table className="w-full text-left font-mono text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 text-[11px] uppercase sticky top-0 bg-slate-900">
-                    <th className="py-2.5 px-3">Seq</th>
-                    <th className="py-2.5 px-3">Timestamp</th>
-                    <th className="py-2.5 px-3">Event Type</th>
-                    <th className="py-2.5 px-3">AI Verdict</th>
-                    <th className="py-2.5 px-3">Entry Hash</th>
-                    <th className="py-2.5 px-3">Receipt ID</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {ledger.slice().reverse().map((entry) => (
-                    <tr key={entry.seq} className="hover:bg-slate-950/60 transition-colors">
-                      <td className="py-2.5 px-3 font-bold text-cyan-400">#{entry.seq}</td>
-                      <td className="py-2.5 px-3 text-slate-400 text-[11px]">{entry.timestamp.replace('T', ' ').substring(0, 19)}</td>
-                      <td className="py-2.5 px-3 font-bold text-white">{entry.eventType}</td>
-                      <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
-                          {entry.aiVerdict}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-400 text-[11px] truncate max-w-[140px]">{entry.entryHash}</td>
-                      <td className="py-2.5 px-3 text-cyan-300 font-bold">{entry.nexusReceipt.receiptId}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          )}
         </div>
       )}
 

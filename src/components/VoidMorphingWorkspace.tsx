@@ -8,6 +8,7 @@ import {
   Copy,
   Check,
   Cpu,
+  Diamond,
   ExternalLink,
   Fingerprint,
   Globe,
@@ -51,6 +52,7 @@ interface VoidMorphingWorkspaceProps {
   initialLat: number;
   initialLng: number;
   onFocusTerraSphereCoordinate: (lat: number, lng: number) => void;
+  onOpenWorldEngine?: () => void;
   onOpenCrystalRoot: () => void;
   onOpenQuantumConsole: () => void;
   onOpenCrypticObservatory: () => void;
@@ -143,6 +145,7 @@ export const VoidMorphingWorkspace: React.FC<VoidMorphingWorkspaceProps> = ({
   initialLat,
   initialLng,
   onFocusTerraSphereCoordinate,
+  onOpenWorldEngine,
   onOpenCrystalRoot,
   onOpenQuantumConsole,
   onOpenCrypticObservatory,
@@ -1270,6 +1273,16 @@ export const VoidMorphingWorkspace: React.FC<VoidMorphingWorkspaceProps> = ({
               className="px-2.5 py-1.5 rounded bg-zinc-950/88 hover:bg-zinc-900 border border-white/10 text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
             >
               Gate Inscription
+            </button>
+          )}
+          {onOpenWorldEngine && (
+            <button
+              type="button"
+              onClick={onOpenWorldEngine}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-zinc-950/88 hover:bg-zinc-900 border border-slate-300/30 text-xs text-slate-100 transition-colors"
+            >
+              <Diamond className="w-3.5 h-3.5 text-sky-300" />
+              <span className="hidden sm:inline">World Engine</span>
             </button>
           )}
           <button

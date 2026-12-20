@@ -14,8 +14,27 @@ import {
   getCrystalInclusionProof,
   getCrystalRootSnapshot,
   runIndependentVerificationSuite,
+  runDualLoopTopologyVerification,
   verifyAdamGateReceiptById,
 } from './src/server/crystalRootService.ts';
+import {
+  evaluateEvolutionCandidate,
+  executeMidwayHashCheck,
+  getEvolutionCandidates,
+  getWorldEngineStateSnapshot,
+  invokeWorldEngineModule,
+  runDualTrace4PVerification,
+  runOmniRoundtripVerification,
+  runServerSha256Benchmark,
+  runStrictMidwayVerification,
+} from './src/server/worldEngineService.ts';
+import { WorldEngineModuleId } from './src/engine/worldEngine.ts';
+import { EvolutionCandidateRecord } from './src/engine/htosKernel.ts';
+import {
+  getLatestNexusIoKompressAudit,
+  runNexusIoKompressPipeline,
+} from './src/server/nexusIoKompressService.ts';
+import { ingestClipboardData } from './src/services/clipboardDaemonService.ts';
 
 dotenv.config();
 
@@ -1932,6 +1951,16 @@ async function startServer() {
       '/api/crystal/verify',
       '/api/crystal/adam/evaluate',
       '/api/crystal/adam/verify-receipt',
+      '/api/world-engine/state',
+      '/api/world-engine/midway-check',
+      '/api/world-engine/strict-midway-verify',
+      '/api/world-engine/omni-roundtrip',
+      '/api/world-engine/dualtrace-4p',
+      '/api/world-engine/evolution-candidate',
+      '/api/world-engine/benchmark',
+      '/api/world-engine/invoke',
+      '/api/world-engine/iokompress/run',
+      '/api/world-engine/iokompress/latest',
     ];
 
     const unresolvedDependencies: string[] = [];
@@ -2260,6 +2289,18 @@ async function startServer() {
     }
   });
 
+  app.post('/api/crystal/dual-loop-verify', async (_req, res) => {
+    try {
+      const result = await runDualLoopTopologyVerification();
+      res.json({ ok: true, ...result });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Dual-loop topology verification failed.',
+      });
+    }
+  });
+
   app.post('/api/crystal/adam/evaluate', async (req, res) => {
     const body = req.body ?? {};
     const mode =
@@ -2326,6 +2367,262 @@ async function startServer() {
       res.status(500).json({
         ok: false,
         error: err instanceof Error ? err.message : 'Failed to verify ADAM Tier VI receipt.',
+      });
+    }
+  });
+
+  app.post('/api/clipboard/ingest', async (req, res) => {
+    const data = typeof req.body?.data === 'string' ? req.body.data : '';
+    if (!data) {
+      return res.status(400).json({ ok: false, error: 'Clipboard data string required.' });
+    }
+    try {
+      const result = await ingestClipboardData(data);
+      res.json({ ok: true, ...result });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Clipboard ingestion failed.',
+      });
+    }
+  });
+
+  // ==========================================================================
+  // 9D. WORLD ENGINE · DIAMOND DUST / MOLTEN PLATINUM & 35-TDOC MIDWAY GATE
+  // ==========================================================================
+
+  app.get('/api/world-engine/state', async (_req, res) => {
+    try {
+      const snapshot = await getWorldEngineStateSnapshot();
+      res.json(snapshot);
+    } catch (err: unknown) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to build World Engine state snapshot.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/midway-check', async (_req, res) => {
+    try {
+      const { tdocs, midwayCheck, crystalSummary } = await executeMidwayHashCheck();
+      await appendConvergenceReceipt({
+        receiptId: `WE-MIDWAY-${midwayCheck.midwayHashSha256.slice(0, 12).toUpperCase()}`,
+        kind: 'WORLD_ENGINE_MIDWAY_HASH_CHECK',
+        issuedAtIso: midwayCheck.checkedAtIso,
+        midwaySlot: midwayCheck.midwaySlot,
+        midwayHashSha256: midwayCheck.midwayHashSha256,
+        finalConvergedRootSha256: midwayCheck.finalConvergedRootSha256,
+        valid64HexCount: midwayCheck.valid64HexCount,
+        short63HexCount: midwayCheck.short63HexCount,
+        digestSha256: midwayCheck.finalConvergedRootSha256,
+      });
+      res.json({ ok: true, midwayCheck, tdocCount: tdocs.length, crystalSummary });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Midway hash check failed.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/benchmark', async (req, res) => {
+    const rawIterations = Number(req.body?.iterations ?? 20000);
+    const saltPrefix =
+      typeof req.body?.saltPrefix === 'string' && req.body.saltPrefix.trim()
+        ? req.body.saltPrefix.trim().slice(0, 64)
+        : 'AE.WORLD.MOLTEN_PLATINUM.DIAMOND_DUST';
+    try {
+      const result = runServerSha256Benchmark(rawIterations, saltPrefix);
+      await appendConvergenceReceipt({
+        receiptId: `WE-HASH-${result.bestDigestSha256.slice(0, 12).toUpperCase()}`,
+        kind: 'WORLD_ENGINE_SHA256_BENCHMARK',
+        issuedAtIso: result.measuredAtIso,
+        iterations: result.iterations,
+        hashesPerSecond: result.hashesPerSecond,
+        bestLeadingZeroBits: result.bestLeadingZeroBits,
+        digestSha256: result.bestDigestSha256,
+      });
+      res.json({ ok: true, benchmark: result });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'SHA-256 benchmark failed.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/invoke', async (req, res) => {
+    const allowedModules: WorldEngineModuleId[] = [
+      'RAVENEYE',
+      'ADAM',
+      'CRYPTIC',
+      'NEXUS',
+      'GAIA',
+      'HCCGN_TCCO',
+      'DREAM_ENGINE',
+    ];
+    const moduleId = req.body?.moduleId as WorldEngineModuleId;
+    if (!allowedModules.includes(moduleId)) {
+      return res.status(400).json({
+        ok: false,
+        error: `Invalid moduleId. Expected one of: ${allowedModules.join(', ')}`,
+      });
+    }
+    try {
+      const invocation = await invokeWorldEngineModule(moduleId);
+      await appendConvergenceReceipt({
+        receiptId: `WE-MOD-${moduleId}-${invocation.evidenceDigestSha256.slice(0, 8).toUpperCase()}`,
+        kind: 'WORLD_ENGINE_MODULE_INVOCATION',
+        issuedAtIso: invocation.invokedAtIso,
+        moduleId,
+        durationMs: invocation.durationMs,
+        digestSha256: invocation.evidenceDigestSha256,
+      });
+      res.json(invocation);
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : `Failed to invoke module ${moduleId}.`,
+      });
+    }
+  });
+
+  app.post('/api/world-engine/strict-midway-verify', async (_req, res) => {
+    try {
+      const report = await runStrictMidwayVerification();
+      await appendConvergenceReceipt({
+        receiptId: report.verificationId,
+        kind: 'HTOS_STRICT_MIDWAY_VERIFICATION',
+        issuedAtIso: report.executedAtIso,
+        htosVersion: report.htosVersion,
+        overallPassed: report.overallPassed,
+        passedGates: report.passedGates,
+        totalGates: report.totalGates,
+        midwayHashSha256: report.midwayHashSha256,
+        finalConvergedRootSha256: report.finalConvergedRootSha256,
+        contentIntegrityPassed: report.contentIntegrityPassed,
+        authenticityVerified: report.authenticityVerified,
+        digestSha256: report.ed25519Receipt.receiptDigestSha256,
+      });
+      res.json({ ok: true, report });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Strict midway verification failed.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/omni-roundtrip', (req, res) => {
+    const payload =
+      typeof req.body?.payload === 'string' && req.body.payload.length > 0
+        ? req.body.payload.slice(0, 65536)
+        : 'HT-OS 0.2 | AE.WORLD.MIDWAY.v1 | ARTIFACT_MANIFEST.md | MEMORY_HANDOFF.md | SOURCE_MANIFEST_2__caf06c10.json | PLATINUM_DIAMOND | SYMPLECTIC_PHASE_SPACE | unknown_literal_token_preserved';
+    try {
+      const report = runOmniRoundtripVerification(payload);
+      res.json({ ok: true, report });
+    } catch (err: unknown) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'OMNI ULEB128 roundtrip failed.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/dualtrace-4p', (req, res) => {
+    const body = req.body ?? {};
+    const seedHex = typeof body.seedHex === 'string' ? body.seedHex : '';
+    const thetaRad = typeof body.thetaRad === 'number' && Number.isFinite(body.thetaRad) ? body.thetaRad : undefined;
+    const shearAlpha =
+      typeof body.shearAlpha === 'number' && Number.isFinite(body.shearAlpha) ? body.shearAlpha : undefined;
+    const scaleBeta =
+      typeof body.scaleBeta === 'number' && Number.isFinite(body.scaleBeta) ? body.scaleBeta : undefined;
+    try {
+      const report = runDualTrace4PVerification(seedHex, thetaRad, shearAlpha, scaleBeta);
+      res.json({ ok: true, report });
+    } catch (err: unknown) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Æ DUALTRACE.4P verification failed.',
+      });
+    }
+  });
+
+  app.get('/api/world-engine/evolution-candidate', async (_req, res) => {
+    try {
+      const candidates = await getEvolutionCandidates(20);
+      res.json({ ok: true, candidates });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to load evolution candidates.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/evolution-candidate', async (req, res) => {
+    const allowedTargets: Array<EvolutionCandidateRecord['targetComponent']> = [
+      'GAIA_LATTICE_LOD',
+      'OMNI_LEXICON_FRAME',
+      'SYMPLECTIC_DT',
+      'HASH_BATCH_TUNING',
+    ];
+    const target = req.body?.targetComponent as EvolutionCandidateRecord['targetComponent'];
+    if (!allowedTargets.includes(target)) {
+      return res.status(400).json({
+        ok: false,
+        error: `Invalid targetComponent. Expected one of: ${allowedTargets.join(', ')}`,
+      });
+    }
+    const forceRegressionTest = Boolean(req.body?.forceRegressionTest);
+    try {
+      const candidate = await evaluateEvolutionCandidate(target, forceRegressionTest);
+      res.json({ ok: true, candidate });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Evolution candidate evaluation failed.',
+      });
+    }
+  });
+
+  app.get('/api/world-engine/iokompress/latest', async (_req, res) => {
+    try {
+      const latest = await getLatestNexusIoKompressAudit();
+      res.json({ ok: true, audit: latest });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to read latest NEXUS I/O-KOMPRESS audit.',
+      });
+    }
+  });
+
+  app.post('/api/world-engine/iokompress/run', async (req, res) => {
+    const payload = typeof req.body?.payload === 'string' ? req.body.payload : undefined;
+    const rawLevel = req.body?.zlibLevel;
+    const zlibLevel =
+      typeof rawLevel === 'number' && Number.isFinite(rawLevel) ? rawLevel : undefined;
+    try {
+      const audit = await runNexusIoKompressPipeline({ payload, zlibLevel });
+      await appendConvergenceReceipt({
+        receiptId: `NX-IOK-${audit.cryptography.sha256.slice(0, 12).toUpperCase()}`,
+        kind: 'NEXUS_IO_KOMPRESS_AUDIT',
+        issuedAtIso: audit.executedAtIso,
+        status: audit.status,
+        executor: audit.runtime.executor,
+        dualRuntimeCrossCheck: audit.runtime.dualRuntimeCrossCheck,
+        encoding: audit.transport.encoding,
+        originalBytes: audit.transport.original_bytes,
+        transferredBytes: audit.transport.transferred_bytes,
+        arxRoundtripVerified: audit.reversible_arx.roundtrip_verified,
+        digestSha256: audit.cryptography.sha256,
+      });
+      res.json({ ok: true, audit });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'NEXUS I/O-KOMPRESS pipeline execution failed.',
       });
     }
   });

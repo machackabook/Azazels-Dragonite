@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Globe, Navigation, Building2, Compass, Copy, Check, Search, AlertTriangle, Camera, Mountain, Home, Layers, ChevronDown, Satellite, Map as MapIcon, Moon, Cpu, Atom, Fingerprint, Orbit, ShieldCheck } from 'lucide-react';
+import { Globe, Navigation, Building2, Compass, Copy, Check, Search, AlertTriangle, Camera, Mountain, Home, Layers, ChevronDown, Satellite, Map as MapIcon, Moon, Cpu, Atom, Fingerprint, Orbit, ShieldCheck, Diamond } from 'lucide-react';
 import { ViewMode, GlobeBaseLayer } from '../types';
 
 interface TopHudProps {
@@ -29,6 +29,8 @@ interface TopHudProps {
   onToggleVoidWorkspace?: () => void;
   crystalRootOpen?: boolean;
   onToggleCrystalRoot?: () => void;
+  worldEngineOpen?: boolean;
+  onToggleWorldEngine?: () => void;
 }
 
 const GLOBE_BASE_LAYERS: {
@@ -88,6 +90,8 @@ export const TopHud: React.FC<TopHudProps> = ({
   onToggleVoidWorkspace,
   crystalRootOpen,
   onToggleCrystalRoot,
+  worldEngineOpen,
+  onToggleWorldEngine,
 }) => {
   const [copied, setCopied] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -444,6 +448,23 @@ export const TopHud: React.FC<TopHudProps> = ({
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Crystal Root</span>
+          </button>
+        )}
+
+        {/* WORLD ENGINE (◉) Diamond Dust & Molten Platinum Convergence */}
+        {onToggleWorldEngine && (
+          <button
+            type="button"
+            onClick={onToggleWorldEngine}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+              worldEngineOpen
+                ? 'bg-slate-100 text-slate-950 border-white'
+                : 'bg-slate-800 text-slate-100 hover:bg-slate-700 border-slate-400/50'
+            }`}
+            title="Open World Engine (◉) — Diamond Dust & Molten Platinum Convergence, Midway Check & 35 TDocs"
+          >
+            <Diamond className="w-3.5 h-3.5 text-sky-400" />
+            <span>World Engine</span>
           </button>
         )}
       </div>

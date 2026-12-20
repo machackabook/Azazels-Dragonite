@@ -9,7 +9,9 @@ import { DiidHiiSWorkspace } from './components/DiidHiiSWorkspace';
 import { CryptManager } from './components/CryptManager';
 import { VoidMorphingWorkspace } from './components/VoidMorphingWorkspace';
 import { CrystalRootConsole } from './components/CrystalRootConsole';
-import { ArrowLeft, Atom, Cpu, Fingerprint, HardDrive, Orbit, ShieldCheck } from 'lucide-react';
+import { WorldEngineWorkspace } from './components/WorldEngineWorkspace';
+import { TerrasphereAtlasConsole } from './components/TerrasphereAtlasConsole';
+import { ArrowLeft, Atom, Cpu, Diamond, Fingerprint, HardDrive, Orbit, ShieldCheck } from 'lucide-react';
 import { CryptConfig, CryptState, HostTelemetry, VaultFile } from './types/protocol';
 import {
   SEED_MARKERS,
@@ -85,7 +87,9 @@ export default function App() {
   const [quantumConsoleOpen, setQuantumConsoleOpen] = useState<boolean>(false);
   const [diidSentinelOpen, setDiidSentinelOpen] = useState<boolean>(false);
   const [voidWorkspaceOpen, setVoidWorkspaceOpen] = useState<boolean>(false);
-  const [crystalRootOpen, setCrystalRootOpen] = useState<boolean>(true);
+  const [crystalRootOpen, setCrystalRootOpen] = useState<boolean>(false);
+  const [terrasphereAtlasOpen, setTerrasphereAtlasOpen] = useState<boolean>(false);
+  const [worldEngineOpen, setWorldEngineOpen] = useState<boolean>(true);
   const [sovereignTab, setSovereignTab] = useState<'crypt' | 'diid'>('crypt');
   const [diidLogs, setDiidLogs] = useState<Array<{ id: string; timestamp: string; source: string; message: string; level?: string }>>([]);
 
@@ -659,6 +663,7 @@ export default function App() {
           setDiidSentinelOpen(false);
           setVoidWorkspaceOpen(false);
           setCrystalRootOpen(false);
+          setWorldEngineOpen(false);
           setCrypticObservatoryOpen((prev) => !prev);
         }}
         quantumConsoleOpen={quantumConsoleOpen}
@@ -667,6 +672,7 @@ export default function App() {
           setDiidSentinelOpen(false);
           setVoidWorkspaceOpen(false);
           setCrystalRootOpen(false);
+          setWorldEngineOpen(false);
           setQuantumConsoleOpen((prev) => !prev);
         }}
         diidSentinelOpen={diidSentinelOpen}
@@ -675,6 +681,7 @@ export default function App() {
           setQuantumConsoleOpen(false);
           setVoidWorkspaceOpen(false);
           setCrystalRootOpen(false);
+          setWorldEngineOpen(false);
           setDiidSentinelOpen((prev) => !prev);
         }}
         voidWorkspaceOpen={voidWorkspaceOpen}
@@ -683,6 +690,7 @@ export default function App() {
           setQuantumConsoleOpen(false);
           setDiidSentinelOpen(false);
           setCrystalRootOpen(false);
+          setWorldEngineOpen(false);
           setVoidWorkspaceOpen((prev) => !prev);
         }}
         crystalRootOpen={crystalRootOpen}
@@ -691,14 +699,55 @@ export default function App() {
           setQuantumConsoleOpen(false);
           setDiidSentinelOpen(false);
           setVoidWorkspaceOpen(false);
+          setWorldEngineOpen(false);
           setCrystalRootOpen((prev) => !prev);
         }}
+        worldEngineOpen={worldEngineOpen}
+        onToggleWorldEngine={() => {
+          setCrypticObservatoryOpen(false);
+          setQuantumConsoleOpen(false);
+          setDiidSentinelOpen(false);
+          setVoidWorkspaceOpen(false);
+          setCrystalRootOpen(false);
+          setWorldEngineOpen((prev) => !prev);
+        }}
       />
+
+      {/* WORLD ENGINE (◉) · Crystalline Diamond Dust & Molten Platinum Convergence */}
+      {worldEngineOpen && (
+        <WorldEngineWorkspace
+          onClose={() => setWorldEngineOpen(false)}
+          onOpenCrystalRoot={() => {
+            setWorldEngineOpen(false);
+            setCrystalRootOpen(true);
+          }}
+          onOpenVoidWorkspace={() => {
+            setWorldEngineOpen(false);
+            setVoidWorkspaceOpen(true);
+          }}
+          onOpenQuantumConsole={() => {
+            setWorldEngineOpen(false);
+            setQuantumConsoleOpen(true);
+          }}
+          onOpenCrypticObservatory={() => {
+            setWorldEngineOpen(false);
+            setCrypticObservatoryOpen(true);
+          }}
+          onOpenDiidSentinel={() => {
+            setWorldEngineOpen(false);
+            setDiidSentinelOpen(true);
+          }}
+        />
+      )}
 
       {/* AE.CRYSTAL.ROOT v1.0 · Merkle Seed, Ed25519 Checkpoints & Progressive Tiers */}
       {crystalRootOpen && (
         <CrystalRootConsole
           onClose={() => setCrystalRootOpen(false)}
+          onOpenWorldEngine={() => {
+            setCrystalRootOpen(false);
+            setWorldEngineOpen(true);
+          }}
           onOpenVoidWorkspace={() => {
             setCrystalRootOpen(false);
             setVoidWorkspaceOpen(true);
@@ -715,6 +764,18 @@ export default function App() {
             setCrystalRootOpen(false);
             setDiidSentinelOpen(true);
           }}
+          onOpenTerrasphereAtlas={() => {
+            setCrystalRootOpen(false);
+            setTerrasphereAtlasOpen(true);
+          }}
+          addLog={handleAddDiidLog}
+        />
+      )}
+
+      {terrasphereAtlasOpen && (
+        <TerrasphereAtlasConsole
+          onClose={() => setTerrasphereAtlasOpen(false)}
+          addLog={handleAddDiidLog}
         />
       )}
 
@@ -729,6 +790,10 @@ export default function App() {
             setCurrentLng(lng);
             setPlusCode(encodePlusCode(lat, lng));
             setViewMode('globe');
+          }}
+          onOpenWorldEngine={() => {
+            setVoidWorkspaceOpen(false);
+            setWorldEngineOpen(true);
           }}
           onOpenCrystalRoot={() => {
             setVoidWorkspaceOpen(false);
@@ -821,6 +886,17 @@ export default function App() {
                   <span>1:1 DIID HiiS</span>
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiidSentinelOpen(false);
+                  setWorldEngineOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-300/40 text-xs text-slate-100"
+              >
+                <Diamond className="w-3.5 h-3.5 text-sky-300" />
+                <span className="hidden sm:inline">World Engine</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
