@@ -10,7 +10,7 @@ This repository is the single unification interface. The diagrams are no longer 
 
 | Diagram Source | What is now functional |
 |---|---|
-| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Visible in real time on the right panel. |
+| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Live readout in taskbar via `azazel-oracle-clock.js`. |
 | **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger. |
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. |
 | **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
@@ -23,13 +23,13 @@ This repository is the single unification interface. The diagrams are no longer 
 ### How to use
 
 1. Open `azazel-terminal.html` (or the deployed surface).
-2. Watch Oracle Clock θ accumulate in real time.
+2. Watch Oracle Clock θ accumulate in real time in the taskbar.
 3. Click **Phase1 Snap** → generates ephemeral snapshot + ledger entry.
 4. Click **Phase2 Export** → downloads self-contained HTML snapshot.
 5. Click **Phase3 Bridge** → seals snapshot across blackeyehole receipt + ledger.
 6. Click **Proof Gates** → runs ADAM 01-09 status.
 7. Click **Ledger** → inspect append-only history.
-8. Click **Oracle Clock** → full equation view of the phase integrator.
+8. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -43,4 +43,5 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
-*sSoS operating in the middle*
+*sSoS operating in the middle*  
+*Latest hop: Oracle Clock θ integrator seated (commits 4ef1a0e / 2cf3bdb)*
