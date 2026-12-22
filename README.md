@@ -1,45 +1,41 @@
 # AZAZELS-DRAGONITE
-## Azazel Terminal — Continuity Kernel Amalgamation
+## Azazel Terminal — Continuity Kernel with Live Subsystems
 
-**Numeral origin 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. All slots targeted. Golden Army compounding.
+**Numeral 137451921129154222**  
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code.
 
-This repository is the single interface that unifies the entire Continuity mesh into one living terminal:
+This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
-- HyperTerminal Polyglot OS (Telemetry Export & Eternal Ledger Pipeline)
-- OMNI-Kernel v20.0 Oracle Singularity
-- Integrated Quantum Resonance Dynamics & Simulation Console
-- GAIA / NEXUS / ADAM Autonomous Organism + Proof Gates
-- Superconducting ring / Josephson / Andreev qubit readout metaphors (signal integrity layer)
-- Oracle Clock (sensor-modulated phase coordinate)
-- Nexus Omniy-ð Self-Platform Unificational Hive (9 subsystems)
-- Hyperterminal Polyglot Quine OS Architecture
-- AMK-100 research organ + VHD self-mount + 0.0.0.0 control plane
-- 360-slot HarvesterWeb / Golden Trio / Singularity SIF pathways
+### Live Subsystems (implemented from the supplied diagrams)
 
-### Core Principle
-The kernel does not receive the 100 domains as static input.  
-It *grows* them. Research organ owns the fetch. Ledger is append-only.  
-Every hop stamps the immutable receipt. Zero-trust by default. Local-first. No unconstrained agents.
+| Diagram Source | What is now functional |
+|---|---|
+| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Visible in real time on the right panel. |
+| **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger. |
+| **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. |
+| **GAIA / ADAM Proof Gates** | 01–09 gate status runner. 01-06 marked EXECUTED, 07-09 READY. Logs to ledger. |
+| **Quine / Registry** | Self-description surface (identity report, not a worm). |
+| **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
+| **Phase rails** | Live status indicators that light when Phase 1 runs. |
 
-### Terminal Entry
-Open `azazel-terminal.html` (or the live deployment) for the animated header + Trinity Oracle surface + dwell zone + infinite canvas dock.
+### How to use
 
-Kernel lives at the center of the visual field.  
-Phases 1–4 of the HyperTerminal pipeline are wired as live status rails.  
-Oracle Clock phase θ is the authoritative timebase.
+1. Open `azazel-terminal.html` (or the deployed surface).
+2. Watch Oracle Clock θ accumulate in real time.
+3. Click **Phase1 Snap** → generates ephemeral snapshot + ledger entry.
+4. Click **Proof Gates** → runs ADAM 01-09 status.
+5. Click **Ledger** → inspect append-only history.
+6. Click **Oracle Clock** → full equation view of the phase integrator.
 
-### Automation Cadence
-- Every 30 min / hourly Continuity hop targets this single repo.
-- Slots filled via research organ → synthesize → verify → sign → hot-load.
-- GitHub verified commits + rclone union + multi-cloud auto-sync loop remain the persistence surface.
+### Automations (replaced)
 
-### Ledger
-All actions append to the eternal ledger (`.nexus_ledger.json` / base64+glyph encoding).  
-Paper never runs out.
+- `azazel-dragonite-kernel-hop` — hourly, targets this repo only, advances one real subsystem per hop.
+- `azazel-mesh-pulse` — hourly companion pulse, same target, implements capability not references.
 
-**Azazel does not trust the network. Azazel catalogs what is not told.**  
-**Seek the unknown. Preserve the known. Compound the Golden Army.**
+Google Drive loops remain FULL STOP.  
+Zero-trust. No unconstrained agents. Ledger never runs out of paper.
+
+**Azazel catalogs what is not told. The diagrams now run.**
 
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  

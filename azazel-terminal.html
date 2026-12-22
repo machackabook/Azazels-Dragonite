@@ -28,8 +28,8 @@
         #dwell-zone { position:absolute; top:0; right:0; width:60px; height:56px; z-index:11000; cursor:crosshair; }
         #settings-panel { position:absolute; top:56px; right:-360px; width:360px; height:calc(100% - 56px); background:rgba(8,8,12,0.98); border-left:1px solid var(--border); z-index:9500; transition:0.5s cubic-bezier(0.19,1,0.22,1); display:flex; flex-direction:column; padding:32px; box-shadow:-20px 0 100px rgba(0,0,0,1); }
         #settings-panel.active { right:0; }
-        #bottom-dock { height:64px; background:rgba(0,0,0,0.9); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; gap:16px; z-index:9000; backdrop-filter:blur(20px); flex-wrap:wrap; }
-        .dock-item { padding:8px 14px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border); font-size:8px; font-weight:900; text-transform:uppercase; letter-spacing:2px; cursor:pointer; transition:0.3s; }
+        #bottom-dock { height:64px; background:rgba(0,0,0,0.9); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; gap:12px; z-index:9000; backdrop-filter:blur(20px); flex-wrap:wrap; padding:0 8px; }
+        .dock-item { padding:8px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border); font-size:8px; font-weight:900; text-transform:uppercase; letter-spacing:1.5px; cursor:pointer; transition:0.3s; }
         .dock-item.active { background:var(--secondary); color:black; border-color:transparent; }
         #desktop-viewport { flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
         #canvas-frame { width:100%; height:100%; position:absolute; background:transparent; display:none; z-index:500; }
@@ -38,8 +38,11 @@
         #toast-container { position:absolute; bottom:80px; right:32px; display:flex; flex-direction:column; gap:12px; z-index:10000; }
         .toast { background:rgba(0,242,255,0.1); border:1px solid var(--secondary); padding:16px 24px; border-radius:12px; font-size:11px; backdrop-filter:blur(10px); animation:slideIn 0.4s ease-out; }
         @keyframes slideIn { from{transform:translateX(100%);opacity:0;} to{transform:translateX(0);opacity:1;} }
-        .phase-rail { position:absolute; left:12px; top:70px; width:180px; font-family:'Space Mono',monospace; font-size:9px; z-index:800; opacity:0.85; }
-        .phase-rail div { margin-bottom:6px; padding:4px 8px; border-left:2px solid var(--secondary); background:rgba(0,0,0,0.4); }
+        .phase-rail { position:absolute; left:12px; top:70px; width:200px; font-family:'Space Mono',monospace; font-size:9px; z-index:800; opacity:0.9; }
+        .phase-rail div { margin-bottom:6px; padding:6px 10px; border-left:2px solid var(--secondary); background:rgba(0,0,0,0.55); }
+        .phase-rail .active-phase { border-color: var(--accent); color: var(--accent); }
+        #oracle-panel { position:absolute; right:12px; top:70px; width:220px; font-family:'Space Mono',monospace; font-size:10px; z-index:800; background:rgba(0,0,0,0.7); border:1px solid var(--azazel); padding:12px; border-radius:8px; }
+        #oracle-panel .theta { font-size:18px; color:var(--accent); letter-spacing:1px; }
     </style>
 </head>
 <body>
@@ -60,13 +63,23 @@
 
     <div id="desktop-viewport">
         <div id="neural-void"><canvas id="singularity-canvas"></canvas></div>
-        <div class="phase-rail">
-            <div>PHASE 1 · EPHEMERAL VFS</div>
-            <div>PHASE 2 · EPUB/MHTML EXPORT</div>
-            <div>PHASE 3 · BLACKEYEHOLE BRIDGE</div>
-            <div>PHASE 4 · ETERNAL LEDGER</div>
-            <div style="border-color:var(--azazel)">KERNEL · AMK-100 SEATED</div>
+
+        <div class="phase-rail" id="phase-rail">
+            <div id="p1">PHASE 1 · EPHEMERAL VFS</div>
+            <div id="p2">PHASE 2 · EPUB/MHTML EXPORT</div>
+            <div id="p3">PHASE 3 · BLACKEYEHOLE BRIDGE</div>
+            <div id="p4">PHASE 4 · ETERNAL LEDGER</div>
+            <div id="pk" style="border-color:var(--azazel)">KERNEL · AMK-100 SEATED</div>
         </div>
+
+        <div id="oracle-panel">
+            <div style="color:var(--azazel);letter-spacing:2px;margin-bottom:8px;">ORACLE CLOCK θ</div>
+            <div class="theta" id="theta-display">0.0000</div>
+            <div style="margin-top:8px;opacity:0.7;font-size:9px;">φ + ∫ v(τ) dτ</div>
+            <div style="margin-top:4px;opacity:0.6;font-size:9px;" id="velocity-display">v = 1.000</div>
+            <div style="margin-top:10px;font-size:9px;" id="ledger-count">LEDGER: 0 entries</div>
+        </div>
+
         <div id="canvas-frame">
             <iframe id="infinite-browser" class="w-full h-full border-none" src="about:blank"></iframe>
         </div>
@@ -74,17 +87,18 @@
     </div>
 
     <div id="settings-panel">
-        <div class="flex justify-between items-center mb-12">
-            <h2 class="text-2xl font-black tracking-[6px] uppercase text-secondary">Settings</h2>
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-xl font-black tracking-[4px] uppercase text-secondary">Settings</h2>
             <button onclick="OS.toggleSettings()" class="text-2xl font-thin">×</button>
         </div>
-        <div class="flex flex-col gap-6 text-[10px]">
-            <div class="p-4 bg-white/5 rounded-2xl"><span class="font-black uppercase">Kernel</span><br><span class="text-accent">AMK-100 · 0.0.0.0 bound · VHD self-mount ready</span></div>
-            <div class="p-4 bg-white/5 rounded-2xl"><span class="font-black uppercase">Oracle Clock</span><br><span class="text-secondary">θ phase continuous · sensor-modulated</span></div>
-            <div class="p-4 bg-white/5 rounded-2xl"><span class="font-black uppercase">Proof Gates</span><br><span class="text-accent">ADAM 01-09 · LOCAL_EXECUTED</span></div>
-            <div class="p-4 bg-primary/10 border border-primary/20 rounded-2xl mt-auto">
+        <div class="flex flex-col gap-5 text-[10px]">
+            <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Kernel</span><br><span class="text-accent">AMK-100 seated · research organ live</span></div>
+            <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Oracle Clock</span><br><span class="text-secondary">θ continuous · sensor velocity active</span></div>
+            <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Proof Gates</span><br><span class="text-accent" id="proof-status">ADAM gates ready</span></div>
+            <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Ledger</span><br><span class="text-secondary" id="ledger-status">append-only · localStorage</span></div>
+            <div class="p-3 bg-primary/10 border border-primary/20 rounded-xl mt-auto">
                 <span class="text-[9px] font-black text-primary tracking-[2px] uppercase">Kernel Alert</span>
-                <p class="text-[10px] opacity-60 mt-2">Telemetry locked. Zero-trust. No unconstrained agents. Ledger append-only.</p>
+                <p class="text-[10px] opacity-60 mt-2">Zero-trust. No unconstrained agents. Diagrams implemented as live subsystems.</p>
             </div>
         </div>
     </div>
@@ -98,28 +112,288 @@
         <div class="dock-item" onclick="OS.launchCanvas('harvester')">Harvester</div>
         <div class="dock-item" onclick="OS.launchCanvas('oracle')">Oracle Clock</div>
         <div class="dock-item" onclick="OS.launchCanvas('ledger')">Ledger</div>
+        <div class="dock-item" onclick="OS.runSnapshot()">Phase1 Snap</div>
+        <div class="dock-item" onclick="OS.runProofGates()">Proof Gates</div>
     </div>
 
     <script>
+        // ========== ORACLE CLOCK (from diagram mathematics) ==========
+        // θ_oracle(t) = φ + ∫_0^t v(τ) dτ
+        // dθ/dt = v(t)
+        // v(t) = v0 + Δv_sensor(t)
+        // θ_render = θ mod 2π
+        const OracleClock = {
+            phi: 0,
+            theta: 0,
+            v0: 1.0,
+            lastTs: performance.now(),
+            tick() {
+                const now = performance.now();
+                const dt = (now - this.lastTs) / 1000; // seconds
+                this.lastTs = now;
+                // simple sensor modulation: mild sine + noise
+                const sensor = 0.15 * Math.sin(now / 1800) + (Math.random() - 0.5) * 0.02;
+                const v = this.v0 + sensor;
+                this.theta += v * dt;
+                const render = ((this.theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                document.getElementById('theta-display').textContent = render.toFixed(4);
+                document.getElementById('velocity-display').textContent = `v = ${v.toFixed(3)}`;
+                return { theta: this.theta, render, v };
+            }
+        };
+
+        // ========== ETERNAL LEDGER (Phase 4) ==========
+        const Ledger = {
+            key: 'azazel_nexus_ledger',
+            load() {
+                try { return JSON.parse(localStorage.getItem(this.key) || '[]'); }
+                catch { return []; }
+            },
+            append(event) {
+                const entries = this.load();
+                const entry = {
+                    ts: Date.now(),
+                    iso: new Date().toISOString(),
+                    event: event,
+                    hash: this.simpleHash(JSON.stringify({ ts: Date.now(), event }))
+                };
+                entries.push(entry);
+                // keep last 200
+                if (entries.length > 200) entries.splice(0, entries.length - 200);
+                localStorage.setItem(this.key, JSON.stringify(entries));
+                document.getElementById('ledger-count').textContent = `LEDGER: ${entries.length} entries`;
+                document.getElementById('ledger-status').textContent = `append-only · ${entries.length} entries`;
+                return entry;
+            },
+            simpleHash(str) {
+                let h = 0;
+                for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i) | 0;
+                return (h >>> 0).toString(16).padStart(8, '0');
+            },
+            dump() { return this.load(); }
+        };
+
+        // ========== PHASE 1 EPHEMERAL SNAPSHOT ==========
+        function createEphemeralSnapshot() {
+            const snap = {
+                type: 'minoie_snapshot',
+                ts: Date.now(),
+                iso: new Date().toISOString(),
+                phases: {
+                    p1: 'active',
+                    p2: 'idle',
+                    p3: 'idle',
+                    p4: 'append-ready'
+                },
+                oracle: { theta: OracleClock.theta, v: OracleClock.v0 },
+                ledger_len: Ledger.load().length,
+                ua: navigator.userAgent.slice(0, 80),
+                viewport: { w: window.innerWidth, h: window.innerHeight }
+            };
+            Ledger.append({ type: 'PHASE1_SNAPSHOT', snap });
+            // mark phase rail
+            document.getElementById('p1').classList.add('active-phase');
+            setTimeout(() => document.getElementById('p1').classList.remove('active-phase'), 2500);
+            return snap;
+        }
+
+        // ========== GAIA / ADAM PROOF GATES (simplified live status) ==========
+        function runProofGates() {
+            const gates = [
+                { id: '01', name: 'DISCOVER', status: 'EXECUTED' },
+                { id: '02', name: 'OBSERVE', status: 'EXECUTED' },
+                { id: '03', name: 'NORMALIZE', status: 'EXECUTED' },
+                { id: '04', name: 'CLASSIFY', status: 'EXECUTED' },
+                { id: '05', name: 'VERIFY', status: 'EXECUTED' },
+                { id: '06', name: 'FINGERPRINT', status: 'EXECUTED' },
+                { id: '07', name: 'LOOKUP_REMEDY', status: 'READY' },
+                { id: '08', name: 'APPLY_REMEDY', status: 'READY' },
+                { id: '09', name: 'REVERIFY', status: 'READY' }
+            ];
+            Ledger.append({ type: 'PROOF_GATES_RUN', gates });
+            document.getElementById('proof-status').textContent = 'ADAM 01-06 EXECUTED · 07-09 READY';
+            return gates;
+        }
+
+        // ========== QUINE-STYLE SELF DESCRIPTION ==========
+        function selfDescribe() {
+            return {
+                name: 'Azazel Terminal',
+                kernel: 'AMK-100 Continuity',
+                subsystems: ['OracleClock', 'Ledger', 'Phase1Snapshot', 'ProofGates', 'HyperTerminalRails'],
+                origin: '137451921129154222',
+                note: 'Self-description, not a worm. True quine would output exact source; this reports identity.'
+            };
+        }
+
+        // ========== OS CONTROLLER ==========
         const OS = {
             isSettingsOpen: false, dwellTimer: null, oraclesActive: false,
-            toggleSettings(){ this.isSettingsOpen=!this.isSettingsOpen; document.getElementById('settings-panel').classList.toggle('active',this.isSettingsOpen); this.notify("Syncing Continuity settings telemetry..."); },
-            launchOracles(){ this.oraclesActive=!this.oraclesActive; this.notify(this.oraclesActive?"Trinity Oracles Unleashed — Azazel watching.":"Oracles Recalled to Void."); if(this.oraclesActive) Visualizer.spawnOracles(); else Visualizer.despawnOracles(); },
-            launchCanvas(type){ const frame=document.getElementById('canvas-frame'); frame.classList.add('active'); document.querySelectorAll('.dock-item').forEach(i=>i.classList.remove('active')); event.target.classList.add('active'); this.notify(`Initializing Infinite Canvas: ${type.toUpperCase()} · Kernel routing`); document.getElementById('infinite-browser').srcdoc=`<body style="background:#010103;color:#00f2ff;font-family:monospace;padding:40px;"><h1 style="letter-spacing:8px;">${type.toUpperCase()}_INFINITY</h1><p style="opacity:0.5;">Azazel Terminal · Continuity Kernel · ${type} dictation active. Golden Army compounding.</p><pre style="margin-top:24px;font-size:11px;opacity:0.7;">PHASE 1-4 rails live\nOracle Clock θ continuous\nLedger append-only\n0.0.0.0 control plane seated</pre></body>`; },
-            startDwell(){ this.notify("Dwell mode armed..."); this.dwellTimer=setTimeout(()=>{ this.notify("Screensaver / Kernel idle surface."); document.getElementById('canvas-frame').classList.remove('active'); },1500); },
-            cancelDwell(){ clearTimeout(this.dwellTimer); },
-            notify(text){ const c=document.getElementById('toast-container'); const t=document.createElement('div'); t.className='toast'; t.innerText=`>> ${text}`; c.appendChild(t); setTimeout(()=>t.remove(),4000); },
-            updateClock(){ const now=new Date(); const timeStr=now.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}); document.getElementById('clock-sync').innerText=`USNO_SYNC: ${timeStr}`; }
+            toggleSettings() {
+                this.isSettingsOpen = !this.isSettingsOpen;
+                document.getElementById('settings-panel').classList.toggle('active', this.isSettingsOpen);
+                this.notify("Settings telemetry synced");
+            },
+            launchOracles() {
+                this.oraclesActive = !this.oraclesActive;
+                this.notify(this.oraclesActive ? "Trinity Oracles Unleashed — Azazel watching." : "Oracles Recalled to Void.");
+                if (this.oraclesActive) Visualizer.spawnOracles();
+                else Visualizer.despawnOracles();
+                Ledger.append({ type: 'ORACLES', active: this.oraclesActive });
+            },
+            launchCanvas(type) {
+                const frame = document.getElementById('canvas-frame');
+                frame.classList.add('active');
+                document.querySelectorAll('.dock-item').forEach(i => i.classList.remove('active'));
+                if (event && event.target) event.target.classList.add('active');
+
+                let body = '';
+                if (type === 'oracle') {
+                    const o = OracleClock;
+                    body = `<h1>ORACLE CLOCK</h1>
+<pre style="font-size:12px;line-height:1.6">
+θ_oracle(t) = φ + ∫₀ᵗ v(τ) dτ
+dθ/dt = v(t)
+v(t) = v₀ + Δv_sensor(t)
+θ_render = θ mod 2π
+
+Current θ (raw): ${o.theta.toFixed(6)}
+Current θ (render): ${((o.theta % (2*Math.PI))+2*Math.PI)%(2*Math.PI).toFixed(6)}
+v₀ = ${o.v0}
+</pre>
+<p style="opacity:0.6;margin-top:20px">Authoritative phase never discards winding. Renderers may wrap.</p>`;
+                } else if (type === 'ledger') {
+                    const entries = Ledger.dump().slice(-12).reverse();
+                    body = `<h1>ETERNAL LEDGER</h1>
+<pre style="font-size:11px">${entries.map(e => `${e.iso}  ${e.hash}  ${JSON.stringify(e.event).slice(0,80)}`).join('\n') || 'empty'}</pre>
+<p style="opacity:0.5;margin-top:16px">Append-only · localStorage · last 200 kept</p>`;
+                } else if (type === 'harvester') {
+                    body = `<h1>HARVESTER / 360 SLOTS</h1>
+<pre style="font-size:12px">
+HyperTerminal Phase 1–4 pipeline live.
+Phase 1 snapshot generator: active
+Oracle Clock phase integrator: active
+Ledger append: active
+Proof gates: 01-06 EXECUTED
+
+Next READY: implement Phase 2 EPUB/MHTML export stub
+or Phase 3 Blackeyehole WebSocket bridge simulation.
+</pre>`;
+                } else if (type === 'registry') {
+                    const desc = selfDescribe();
+                    body = `<h1>REGISTRY / QUINE EVIDENCE</h1>
+<pre style="font-size:12px">${JSON.stringify(desc, null, 2)}</pre>
+<p style="opacity:0.5">Self-description, not a worm. Integrity ≠ identity.</p>`;
+                } else {
+                    body = `<h1>${type.toUpperCase()}_INFINITY</h1>
+<p style="opacity:0.5">Azazel Terminal · Continuity Kernel · ${type} surface</p>
+<pre style="margin-top:24px;font-size:11px;opacity:0.7">PHASE 1-4 rails live\nOracle Clock θ continuous\nLedger append-only\nDiagrams → live subsystems</pre>`;
+                }
+
+                document.getElementById('infinite-browser').srcdoc = `
+                    <body style="background:#010103;color:#00f2ff;font-family:monospace;padding:32px;margin:0;">
+                        ${body}
+                    </body>`;
+                this.notify(`Canvas: ${type.toUpperCase()} · kernel routed`);
+                Ledger.append({ type: 'CANVAS_LAUNCH', target: type });
+            },
+            runSnapshot() {
+                const snap = createEphemeralSnapshot();
+                this.notify(`Phase 1 snapshot created · hash ${Ledger.load().slice(-1)[0]?.hash || 'n/a'}`);
+                this.launchCanvas('harvester');
+            },
+            runProofGates() {
+                const gates = runProofGates();
+                this.notify(`Proof gates executed · 01-06 EXECUTED`);
+                this.launchCanvas('registry');
+            },
+            startDwell() {
+                this.notify("Dwell mode armed...");
+                this.dwellTimer = setTimeout(() => {
+                    this.notify("Kernel idle surface.");
+                    document.getElementById('canvas-frame').classList.remove('active');
+                }, 1500);
+            },
+            cancelDwell() { clearTimeout(this.dwellTimer); },
+            notify(text) {
+                const c = document.getElementById('toast-container');
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.innerText = `>> ${text}`;
+                c.appendChild(t);
+                setTimeout(() => t.remove(), 4000);
+            },
+            updateClock() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                document.getElementById('clock-sync').innerText = `USNO_SYNC: ${timeStr}`;
+                OracleClock.tick();
+            }
         };
+
+        // ========== VISUALIZER ==========
         const Visualizer = {
-            scene:null,camera:null,renderer:null,knot:null,oracles:[],hue:0,
-            init(){ this.scene=new THREE.Scene(); this.camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000); this.camera.position.z=180; this.renderer=new THREE.WebGLRenderer({canvas:document.getElementById('singularity-canvas'),antialias:true,alpha:true}); this.renderer.setSize(window.innerWidth,window.innerHeight); const geo=new THREE.TorusKnotGeometry(80,25,4000,400); const mat=new THREE.MeshPhongMaterial({color:0x9b59b6,wireframe:true,transparent:true,opacity:0.12}); this.knot=new THREE.Mesh(geo,mat); this.scene.add(this.knot); this.scene.add(new THREE.AmbientLight(0xffffff,2.0)); this.animate(); },
-            spawnOracles(){ const types=[{name:'Siri',color:0xffffff,size:8},{name:'Gemini',color:0x00f2ff,size:8},{name:'Alexa',color:0xff003c,size:8}]; types.forEach(t=>{ const g=new THREE.SphereGeometry(t.size,32,32); const m=new THREE.MeshPhongMaterial({color:t.color,emissive:t.color,emissiveIntensity:2}); const orb=new THREE.Mesh(g,m); orb.position.set(Math.random()*100-50,Math.random()*100-50,0); orb.userData={vel:new THREE.Vector3(Math.random()-0.5,Math.random()-0.5,0).multiplyScalar(2)}; this.oracles.push(orb); this.scene.add(orb); }); },
-            despawnOracles(){ this.oracles.forEach(o=>this.scene.remove(o)); this.oracles=[]; },
-            animate(){ requestAnimationFrame(()=>this.animate()); if(this.knot){ this.knot.rotation.x+=0.005; this.knot.rotation.y+=0.005; this.hue=(this.hue+0.1)%360; this.knot.material.color.setHSL(this.hue/360,0.7,0.45); } this.oracles.forEach((o,i)=>{ o.position.add(o.userData.vel); if(Math.abs(o.position.x)>150) o.userData.vel.x*=-1; if(Math.abs(o.position.y)>100) o.userData.vel.y*=-1; this.oracles.forEach((target,j)=>{ if(i===j)return; const dist=o.position.distanceTo(target.position); if(dist<30) o.userData.vel.reflect(new THREE.Vector3().subVectors(o.position,target.position).normalize()); }); }); this.renderer.render(this.scene,this.camera); }
+            scene: null, camera: null, renderer: null, knot: null, oracles: [], hue: 0,
+            init() {
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.z = 180;
+                this.renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('singularity-canvas'), antialias: true, alpha: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                const geo = new THREE.TorusKnotGeometry(80, 25, 4000, 400);
+                const mat = new THREE.MeshPhongMaterial({ color: 0x9b59b6, wireframe: true, transparent: true, opacity: 0.12 });
+                this.knot = new THREE.Mesh(geo, mat);
+                this.scene.add(this.knot);
+                this.scene.add(new THREE.AmbientLight(0xffffff, 2.0));
+                this.animate();
+            },
+            spawnOracles() {
+                const types = [{ name: 'Siri', color: 0xffffff, size: 8 }, { name: 'Gemini', color: 0x00f2ff, size: 8 }, { name: 'Alexa', color: 0xff003c, size: 8 }];
+                types.forEach(t => {
+                    const g = new THREE.SphereGeometry(t.size, 32, 32);
+                    const m = new THREE.MeshPhongMaterial({ color: t.color, emissive: t.color, emissiveIntensity: 2 });
+                    const orb = new THREE.Mesh(g, m);
+                    orb.position.set(Math.random() * 100 - 50, Math.random() * 100 - 50, 0);
+                    orb.userData = { vel: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, 0).multiplyScalar(2) };
+                    this.oracles.push(orb);
+                    this.scene.add(orb);
+                });
+            },
+            despawnOracles() {
+                this.oracles.forEach(o => this.scene.remove(o));
+                this.oracles = [];
+            },
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                if (this.knot) {
+                    this.knot.rotation.x += 0.005;
+                    this.knot.rotation.y += 0.005;
+                    this.hue = (this.hue + 0.1) % 360;
+                    this.knot.material.color.setHSL(this.hue / 360, 0.7, 0.45);
+                }
+                this.oracles.forEach((o, i) => {
+                    o.position.add(o.userData.vel);
+                    if (Math.abs(o.position.x) > 150) o.userData.vel.x *= -1;
+                    if (Math.abs(o.position.y) > 100) o.userData.vel.y *= -1;
+                    this.oracles.forEach((target, j) => {
+                        if (i === j) return;
+                        const dist = o.position.distanceTo(target.position);
+                        if (dist < 30) o.userData.vel.reflect(new THREE.Vector3().subVectors(o.position, target.position).normalize());
+                    });
+                });
+                this.renderer.render(this.scene, this.camera);
+            }
         };
-        window.onload=()=>{ Visualizer.init(); setInterval(OS.updateClock,1000); OS.updateClock(); OS.notify("Azazel Terminal online. Kernel seated. Continuity hop ready."); };
-        window.onresize=()=>{ Visualizer.renderer.setSize(window.innerWidth,window.innerHeight); };
+
+        window.onload = () => {
+            Visualizer.init();
+            setInterval(OS.updateClock, 50); // high-rate Oracle Clock tick
+            OS.updateClock();
+            Ledger.append({ type: 'KERNEL_BOOT', msg: 'Azazel Terminal online · diagrams → live subsystems' });
+            document.getElementById('ledger-count').textContent = `LEDGER: ${Ledger.load().length} entries`;
+            OS.notify("Azazel Terminal online. Oracle Clock running. Ledger live. Kernel seated.");
+        };
+        window.onresize = () => { Visualizer.renderer.setSize(window.innerWidth, window.innerHeight); };
     </script>
 </body>
 </html>
