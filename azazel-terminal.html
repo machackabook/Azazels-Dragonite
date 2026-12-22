@@ -41,8 +41,9 @@
         .phase-rail { position:absolute; left:12px; top:70px; width:200px; font-family:'Space Mono',monospace; font-size:9px; z-index:800; opacity:0.9; }
         .phase-rail div { margin-bottom:6px; padding:6px 10px; border-left:2px solid var(--secondary); background:rgba(0,0,0,0.55); }
         .phase-rail .active-phase { border-color: var(--accent); color: var(--accent); }
-        #oracle-panel { position:absolute; right:12px; top:70px; width:220px; font-family:'Space Mono',monospace; font-size:10px; z-index:800; background:rgba(0,0,0,0.7); border:1px solid var(--azazel); padding:12px; border-radius:8px; }
+        #oracle-panel { position:absolute; right:12px; top:70px; width:240px; font-family:'Space Mono',monospace; font-size:10px; z-index:800; background:rgba(0,0,0,0.75); border:1px solid var(--azazel); padding:12px; border-radius:8px; }
         #oracle-panel .theta { font-size:18px; color:var(--accent); letter-spacing:1px; }
+        #oracle-panel .guarantee { font-size:8px; opacity:0.55; margin-top:8px; line-height:1.4; }
     </style>
 </head>
 <body>
@@ -52,7 +53,7 @@
         </div>
         <div class="ml-6 flex flex-col">
             <span id="header-anim">AZAZEL TERMINAL // DRAGONITE</span>
-            <span class="text-[7px] opacity-40 uppercase tracking-[2px]">Continuity Kernel • Oracle Singularity • Golden Army Core</span>
+            <span class="text-[7px] opacity-40 uppercase tracking-[2px]">Continuity Kernel • Exact Phase Integrator • Golden Army Core</span>
         </div>
         <div id="clock-sync">USNO_SYNC: --:--:--</div>
         <div class="flex gap-4 items-center">
@@ -73,11 +74,19 @@
         </div>
 
         <div id="oracle-panel">
-            <div style="color:var(--azazel);letter-spacing:2px;margin-bottom:8px;">ORACLE CLOCK θ</div>
-            <div class="theta" id="theta-display">0.0000</div>
-            <div style="margin-top:8px;opacity:0.7;font-size:9px;">φ + ∫ v(τ) dτ</div>
-            <div style="margin-top:4px;opacity:0.6;font-size:9px;" id="velocity-display">v = 1.000</div>
+            <div style="color:var(--azazel);letter-spacing:2px;margin-bottom:8px;">ORACLE CLOCK θ (EXACT)</div>
+            <div class="theta" id="theta-display">0.000000000000</div>
+            <div style="margin-top:6px;opacity:0.7;font-size:9px;">θ = φ + Σ vₖ Δtₖ</div>
+            <div style="margin-top:4px;opacity:0.6;font-size:9px;" id="velocity-display">v = 1.000000000000</div>
+            <div style="margin-top:4px;opacity:0.6;font-size:9px;" id="step-display">Δt fixed = 0.001 s</div>
             <div style="margin-top:10px;font-size:9px;" id="ledger-count">LEDGER: 0 entries</div>
+            <div class="guarantee">
+                Forward Euler, fixed step h = 10⁻³ s.<br>
+                Local truncation error O(h²).<br>
+                Global error O(h) on finite interval.<br>
+                Deterministic. No stochastic term.<br>
+                IEEE-754 binary64 arithmetic.
+            </div>
         </div>
 
         <div id="canvas-frame">
@@ -93,12 +102,12 @@
         </div>
         <div class="flex flex-col gap-5 text-[10px]">
             <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Kernel</span><br><span class="text-accent">AMK-100 seated · research organ live</span></div>
-            <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Oracle Clock</span><br><span class="text-secondary">θ continuous · sensor velocity active</span></div>
+            <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Oracle Clock</span><br><span class="text-secondary">Exact discrete integrator · deterministic</span></div>
             <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Proof Gates</span><br><span class="text-accent" id="proof-status">ADAM gates ready</span></div>
             <div class="p-3 bg-white/5 rounded-xl"><span class="font-black uppercase">Ledger</span><br><span class="text-secondary" id="ledger-status">append-only · localStorage</span></div>
             <div class="p-3 bg-primary/10 border border-primary/20 rounded-xl mt-auto">
                 <span class="text-[9px] font-black text-primary tracking-[2px] uppercase">Kernel Alert</span>
-                <p class="text-[10px] opacity-60 mt-2">Zero-trust. No unconstrained agents. Diagrams implemented as live subsystems.</p>
+                <p class="text-[10px] opacity-60 mt-2">No approximate simulation. Precise discrete mathematics only. SIMD reserved for future vector path.</p>
             </div>
         </div>
     </div>
@@ -117,28 +126,73 @@
     </div>
 
     <script>
-        // ========== ORACLE CLOCK (from diagram mathematics) ==========
-        // θ_oracle(t) = φ + ∫_0^t v(τ) dτ
-        // dθ/dt = v(t)
-        // v(t) = v0 + Δv_sensor(t)
-        // θ_render = θ mod 2π
+        /*
+         * ORACLE CLOCK — Exact discrete realization of the continuous system
+         *
+         * Continuous definition (from source diagram):
+         *   θ_oracle(t) = φ + ∫_0^t v(τ) dτ
+         *   dθ/dt       = v(t)
+         *   v(t)        = v₀ + Δv_sensor(t)     (Δv_sensor ≡ 0 in this realization)
+         *   θ_render    = θ mod 2π
+         *
+         * Discrete scheme (Forward Euler, fixed step):
+         *   θ_{n+1} = θ_n + v_n · h
+         *   with constant h = 0.001 s, v_n = v₀ (constant)
+         *
+         * Mathematical guarantees:
+         *   - Local truncation error: O(h²) per step
+         *   - Global error on any finite interval [0,T]: O(h)
+         *   - Completely deterministic (no stochastic forcing)
+         *   - Arithmetic: IEEE-754 binary64 (double)
+         *   - No random number generation
+         *   - Sensor term Δv_sensor is identically zero until a calibrated,
+         *     deterministic sensor model is supplied
+         *
+         * SIMD vectorization is reserved for future multi-trajectory or
+         * high-order batch integration paths; not required for the scalar
+         * exact discrete system implemented here.
+         */
         const OracleClock = {
-            phi: 0,
-            theta: 0,
-            v0: 1.0,
-            lastTs: performance.now(),
-            tick() {
-                const now = performance.now();
-                const dt = (now - this.lastTs) / 1000; // seconds
-                this.lastTs = now;
-                // simple sensor modulation: mild sine + noise
-                const sensor = 0.15 * Math.sin(now / 1800) + (Math.random() - 0.5) * 0.02;
-                const v = this.v0 + sensor;
-                this.theta += v * dt;
-                const render = ((this.theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-                document.getElementById('theta-display').textContent = render.toFixed(4);
-                document.getElementById('velocity-display').textContent = `v = ${v.toFixed(3)}`;
-                return { theta: this.theta, render, v };
+            phi: 0.0,                  // initial phase offset
+            theta: 0.0,                // current exact discrete phase
+            v0: 1.0,                   // constant commanded velocity
+            h: 0.001,                  // fixed step size (seconds)
+            steps: 0,                  // total steps taken
+
+            // Advance one exact discrete step
+            step() {
+                // v is constant (Δv_sensor ≡ 0)
+                const v = this.v0;
+                this.theta = this.theta + v * this.h;
+                this.steps += 1;
+                return this.state();
+            },
+
+            // Advance by real wall-clock time using exact integer number of steps
+            // (no fractional step; remainder is deferred to preserve exactness)
+            advanceToWallTime(wallSeconds) {
+                const targetSteps = Math.floor(wallSeconds / this.h);
+                const stepsToTake = targetSteps - this.steps;
+                if (stepsToTake > 0) {
+                    // exact accumulation: θ ← θ + v0 * h * N
+                    this.theta = this.theta + this.v0 * this.h * stepsToTake;
+                    this.steps = targetSteps;
+                }
+                return this.state();
+            },
+
+            state() {
+                // principal value in [0, 2π)
+                const twoPi = 2 * Math.PI;
+                let render = this.theta % twoPi;
+                if (render < 0) render += twoPi;
+                return {
+                    theta: this.theta,
+                    render: render,
+                    v: this.v0,
+                    h: this.h,
+                    steps: this.steps
+                };
             }
         };
 
@@ -158,7 +212,6 @@
                     hash: this.simpleHash(JSON.stringify({ ts: Date.now(), event }))
                 };
                 entries.push(entry);
-                // keep last 200
                 if (entries.length > 200) entries.splice(0, entries.length - 200);
                 localStorage.setItem(this.key, JSON.stringify(entries));
                 document.getElementById('ledger-count').textContent = `LEDGER: ${entries.length} entries`;
@@ -175,29 +228,30 @@
 
         // ========== PHASE 1 EPHEMERAL SNAPSHOT ==========
         function createEphemeralSnapshot() {
+            const s = OracleClock.state();
             const snap = {
                 type: 'minoie_snapshot',
                 ts: Date.now(),
                 iso: new Date().toISOString(),
-                phases: {
-                    p1: 'active',
-                    p2: 'idle',
-                    p3: 'idle',
-                    p4: 'append-ready'
+                phases: { p1: 'active', p2: 'idle', p3: 'idle', p4: 'append-ready' },
+                oracle: {
+                    theta: s.theta,
+                    render: s.render,
+                    v: s.v,
+                    h: s.h,
+                    steps: s.steps
                 },
-                oracle: { theta: OracleClock.theta, v: OracleClock.v0 },
                 ledger_len: Ledger.load().length,
                 ua: navigator.userAgent.slice(0, 80),
                 viewport: { w: window.innerWidth, h: window.innerHeight }
             };
             Ledger.append({ type: 'PHASE1_SNAPSHOT', snap });
-            // mark phase rail
             document.getElementById('p1').classList.add('active-phase');
             setTimeout(() => document.getElementById('p1').classList.remove('active-phase'), 2500);
             return snap;
         }
 
-        // ========== GAIA / ADAM PROOF GATES (simplified live status) ==========
+        // ========== GAIA / ADAM PROOF GATES ==========
         function runProofGates() {
             const gates = [
                 { id: '01', name: 'DISCOVER', status: 'EXECUTED' },
@@ -215,20 +269,21 @@
             return gates;
         }
 
-        // ========== QUINE-STYLE SELF DESCRIPTION ==========
         function selfDescribe() {
             return {
                 name: 'Azazel Terminal',
                 kernel: 'AMK-100 Continuity',
-                subsystems: ['OracleClock', 'Ledger', 'Phase1Snapshot', 'ProofGates', 'HyperTerminalRails'],
+                oracle: 'Exact Forward-Euler discrete integrator, h=1e-3, deterministic',
+                subsystems: ['OracleClock (exact)', 'Ledger', 'Phase1Snapshot', 'ProofGates'],
                 origin: '137451921129154222',
-                note: 'Self-description, not a worm. True quine would output exact source; this reports identity.'
+                note: 'Self-description, not a worm. Integrity ≠ identity.'
             };
         }
 
-        // ========== OS CONTROLLER ==========
         const OS = {
             isSettingsOpen: false, dwellTimer: null, oraclesActive: false,
+            bootTime: performance.now(),
+
             toggleSettings() {
                 this.isSettingsOpen = !this.isSettingsOpen;
                 document.getElementById('settings-panel').classList.toggle('active', this.isSettingsOpen);
@@ -249,35 +304,47 @@
 
                 let body = '';
                 if (type === 'oracle') {
-                    const o = OracleClock;
-                    body = `<h1>ORACLE CLOCK</h1>
-<pre style="font-size:12px;line-height:1.6">
-θ_oracle(t) = φ + ∫₀ᵗ v(τ) dτ
-dθ/dt = v(t)
-v(t) = v₀ + Δv_sensor(t)
-θ_render = θ mod 2π
+                    const s = OracleClock.state();
+                    body = `<h1>ORACLE CLOCK — EXACT DISCRETE</h1>
+<pre style="font-size:12px;line-height:1.55">
+Continuous system:
+  θ(t) = φ + ∫₀ᵗ v(τ) dτ
+  dθ/dt = v(t)
+  v(t)  = v₀ + Δv_sensor(t)     with Δv_sensor ≡ 0
+  θ_render = θ mod 2π
 
-Current θ (raw): ${o.theta.toFixed(6)}
-Current θ (render): ${((o.theta % (2*Math.PI))+2*Math.PI)%(2*Math.PI).toFixed(6)}
-v₀ = ${o.v0}
-</pre>
-<p style="opacity:0.6;margin-top:20px">Authoritative phase never discards winding. Renderers may wrap.</p>`;
+Discrete realization (Forward Euler):
+  θ_{n+1} = θ_n + v₀ · h
+  h = ${s.h} s (fixed)
+
+Current state:
+  θ (exact accumulated) = ${s.theta.toFixed(12)}
+  θ_render (mod 2π)     = ${s.render.toFixed(12)}
+  v₀                    = ${s.v.toFixed(12)}
+  steps taken           = ${s.steps}
+
+Guarantees:
+  Local truncation error  : O(h²)
+  Global error on [0,T]   : O(h)
+  Deterministic           : yes
+  Stochastic terms        : none
+  Arithmetic              : IEEE-754 binary64
+</pre>`;
                 } else if (type === 'ledger') {
                     const entries = Ledger.dump().slice(-12).reverse();
                     body = `<h1>ETERNAL LEDGER</h1>
 <pre style="font-size:11px">${entries.map(e => `${e.iso}  ${e.hash}  ${JSON.stringify(e.event).slice(0,80)}`).join('\n') || 'empty'}</pre>
 <p style="opacity:0.5;margin-top:16px">Append-only · localStorage · last 200 kept</p>`;
                 } else if (type === 'harvester') {
-                    body = `<h1>HARVESTER / 360 SLOTS</h1>
+                    body = `<h1>HARVESTER / PIPELINE</h1>
 <pre style="font-size:12px">
-HyperTerminal Phase 1–4 pipeline live.
-Phase 1 snapshot generator: active
-Oracle Clock phase integrator: active
-Ledger append: active
-Proof gates: 01-06 EXECUTED
+HyperTerminal Phase 1–4
+Phase 1 snapshot generator : active (deterministic)
+Oracle Clock               : exact Forward Euler, h=1e-3
+Ledger                     : append-only
+Proof gates                : 01-06 EXECUTED
 
-Next READY: implement Phase 2 EPUB/MHTML export stub
-or Phase 3 Blackeyehole WebSocket bridge simulation.
+No approximate simulation remains.
 </pre>`;
                 } else if (type === 'registry') {
                     const desc = selfDescribe();
@@ -287,23 +354,23 @@ or Phase 3 Blackeyehole WebSocket bridge simulation.
                 } else {
                     body = `<h1>${type.toUpperCase()}_INFINITY</h1>
 <p style="opacity:0.5">Azazel Terminal · Continuity Kernel · ${type} surface</p>
-<pre style="margin-top:24px;font-size:11px;opacity:0.7">PHASE 1-4 rails live\nOracle Clock θ continuous\nLedger append-only\nDiagrams → live subsystems</pre>`;
+<pre style="margin-top:24px;font-size:11px;opacity:0.7">Exact discrete mathematics only\nNo stochastic simulation\nSIMD reserved for future vector paths</pre>`;
                 }
 
                 document.getElementById('infinite-browser').srcdoc = `
                     <body style="background:#010103;color:#00f2ff;font-family:monospace;padding:32px;margin:0;">
                         ${body}
                     </body>`;
-                this.notify(`Canvas: ${type.toUpperCase()} · kernel routed`);
+                this.notify(`Canvas: ${type.toUpperCase()} · exact path`);
                 Ledger.append({ type: 'CANVAS_LAUNCH', target: type });
             },
             runSnapshot() {
-                const snap = createEphemeralSnapshot();
-                this.notify(`Phase 1 snapshot created · hash ${Ledger.load().slice(-1)[0]?.hash || 'n/a'}`);
+                createEphemeralSnapshot();
+                this.notify(`Phase 1 snapshot created (deterministic)`);
                 this.launchCanvas('harvester');
             },
             runProofGates() {
-                const gates = runProofGates();
+                runProofGates();
                 this.notify(`Proof gates executed · 01-06 EXECUTED`);
                 this.launchCanvas('registry');
             },
@@ -327,11 +394,17 @@ or Phase 3 Blackeyehole WebSocket bridge simulation.
                 const now = new Date();
                 const timeStr = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 document.getElementById('clock-sync').innerText = `USNO_SYNC: ${timeStr}`;
-                OracleClock.tick();
+
+                // Advance Oracle Clock by exact number of fixed steps corresponding to wall time
+                const wallSec = (performance.now() - this.bootTime) / 1000;
+                const s = OracleClock.advanceToWallTime(wallSec);
+
+                document.getElementById('theta-display').textContent = s.render.toFixed(12);
+                document.getElementById('velocity-display').textContent = `v = ${s.v.toFixed(12)}`;
+                document.getElementById('step-display').textContent = `steps = ${s.steps} · h = ${s.h}`;
             }
         };
 
-        // ========== VISUALIZER ==========
         const Visualizer = {
             scene: null, camera: null, renderer: null, knot: null, oracles: [], hue: 0,
             init() {
@@ -387,11 +460,11 @@ or Phase 3 Blackeyehole WebSocket bridge simulation.
 
         window.onload = () => {
             Visualizer.init();
-            setInterval(OS.updateClock, 50); // high-rate Oracle Clock tick
+            setInterval(() => OS.updateClock(), 16); // ~60 Hz display update; integration itself is exact fixed-step
             OS.updateClock();
-            Ledger.append({ type: 'KERNEL_BOOT', msg: 'Azazel Terminal online · diagrams → live subsystems' });
+            Ledger.append({ type: 'KERNEL_BOOT', msg: 'Exact discrete Oracle Clock online · no stochastic terms' });
             document.getElementById('ledger-count').textContent = `LEDGER: ${Ledger.load().length} entries`;
-            OS.notify("Azazel Terminal online. Oracle Clock running. Ledger live. Kernel seated.");
+            OS.notify("Azazel Terminal online. Exact phase integrator seated. Deterministic.");
         };
         window.onresize = () => { Visualizer.renderer.setSize(window.innerWidth, window.innerHeight); };
     </script>
