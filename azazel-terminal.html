@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AZAZEL TERMINAL — Continuity Kernel | Dragonite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --metal-shine: linear-gradient(135deg, #f0f0f0 0%, #a0a0a0 45%, #707070 50%, #a0a0a0 55%, #f0f0f0 100%);
+            --secondary: #00f2ff;
+            --accent: #00ffaa;
+            --primary: #ff003c;
+            --bg: #010103;
+            --border: rgba(255, 255, 255, 0.1);
+            --azazel: #9b59b6;
+        }
+        body, html { margin:0; padding:0; width:100%; height:100%; background:var(--bg); color:white; font-family:'Inter',sans-serif; overflow:hidden; display:flex; flex-direction:column; }
+        #taskbar { height:56px; background:rgba(0,0,0,0.98); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 24px; z-index:10000; backdrop-filter:blur(50px); }
+        #trinity-oracle-btn { width:44px; height:44px; border-radius:12px; background:var(--metal-shine); box-shadow:0 4px 0 #444, 0 8px 15px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.8); cursor:pointer; position:relative; transition:0.2s; display:flex; align-items:center; justify-content:center; }
+        #trinity-oracle-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #444, 0 2px 5px rgba(0,0,0,0.5); }
+        #trinity-oracle-btn svg { width:24px; height:24px; fill:#222; filter:drop-shadow(0 1px 0 rgba(255,255,255,0.5)); }
+        #clock-sync { margin-left:auto; margin-right:20px; font-family:'Space Mono',monospace; font-size:11px; color:var(--secondary); letter-spacing:2px; }
+        #header-anim { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:4px; color:var(--azazel); animation: pulseGlow 3s ease-in-out infinite; }
+        @keyframes pulseGlow { 0%,100%{ opacity:0.6; text-shadow:0 0 4px var(--azazel);} 50%{ opacity:1; text-shadow:0 0 12px var(--azazel),0 0 24px var(--secondary);} }
+        #dwell-zone { position:absolute; top:0; right:0; width:60px; height:56px; z-index:11000; cursor:crosshair; }
+        #settings-panel { position:absolute; top:56px; right:-360px; width:360px; height:calc(100% - 56px); background:rgba(8,8,12,0.98); border-left:1px solid var(--border); z-index:9500; transition:0.5s cubic-bezier(0.19,1,0.22,1); display:flex; flex-direction:column; padding:32px; box-shadow:-20px 0 100px rgba(0,0,0,1); }
+        #settings-panel.active { right:0; }
+        #bottom-dock { height:64px; background:rgba(0,0,0,0.9); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; gap:16px; z-index:9000; backdrop-filter:blur(20px); flex-wrap:wrap; }
+        .dock-item { padding:8px 14px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border); font-size:8px; font-weight:900; text-transform:uppercase; letter-spacing:2px; cursor:pointer; transition:0.3s; }
+        .dock-item.active { background:var(--secondary); color:black; border-color:transparent; }
+        #desktop-viewport { flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+        #canvas-frame { width:100%; height:100%; position:absolute; background:transparent; display:none; z-index:500; }
+        #canvas-frame.active { display:block; }
+        #neural-void { position:absolute; inset:0; z-index:0; }
+        #toast-container { position:absolute; bottom:80px; right:32px; display:flex; flex-direction:column; gap:12px; z-index:10000; }
+        .toast { background:rgba(0,242,255,0.1); border:1px solid var(--secondary); padding:16px 24px; border-radius:12px; font-size:11px; backdrop-filter:blur(10px); animation:slideIn 0.4s ease-out; }
+        @keyframes slideIn { from{transform:translateX(100%);opacity:0;} to{transform:translateX(0);opacity:1;} }
+        .phase-rail { position:absolute; left:12px; top:70px; width:180px; font-family:'Space Mono',monospace; font-size:9px; z-index:800; opacity:0.85; }
+        .phase-rail div { margin-bottom:6px; padding:4px 8px; border-left:2px solid var(--secondary); background:rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body>
+    <div id="taskbar">
+        <div id="trinity-oracle-btn" onclick="OS.launchOracles()">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z"/></svg>
+        </div>
+        <div class="ml-6 flex flex-col">
+            <span id="header-anim">AZAZEL TERMINAL // DRAGONITE</span>
+            <span class="text-[7px] opacity-40 uppercase tracking-[2px]">Continuity Kernel • Oracle Singularity • Golden Army Core</span>
+        </div>
+        <div id="clock-sync">USNO_SYNC: --:--:--</div>
+        <div class="flex gap-4 items-center">
+            <div class="px-4 py-1.5 bg-white/5 rounded-full border border-white/10 text-[9px] font-black tracking-[2px] cursor-pointer" onclick="OS.toggleSettings()">[ SETTINGS ]</div>
+        </div>
+        <div id="dwell-zone" onmouseenter="OS.startDwell()" onmouseleave="OS.cancelDwell()"></div>
+    </div>
+
+    <div id="desktop-viewport">
+        <div id="neural-void"><canvas id="singularity-canvas"></canvas></div>
+        <div class="phase-rail">
+            <div>PHASE 1 · EPHEMERAL VFS</div>
+            <div>PHASE 2 · EPUB/MHTML EXPORT</div>
+            <div>PHASE 3 · BLACKEYEHOLE BRIDGE</div>
+            <div>PHASE 4 · ETERNAL LEDGER</div>
+            <div style="border-color:var(--azazel)">KERNEL · AMK-100 SEATED</div>
+        </div>
+        <div id="canvas-frame">
+            <iframe id="infinite-browser" class="w-full h-full border-none" src="about:blank"></iframe>
+        </div>
+        <div id="toast-container"></div>
+    </div>
+
+    <div id="settings-panel">
+        <div class="flex justify-between items-center mb-12">
+            <h2 class="text-2xl font-black tracking-[6px] uppercase text-secondary">Settings</h2>
+            <button onclick="OS.toggleSettings()" class="text-2xl font-thin">×</button>
+        </div>
+        <div class="flex flex-col gap-6 text-[10px]">
+            <div class="p-4 bg-white/5 rounded-2xl"><span class="font-black uppercase">Kernel</span><br><span class="text-accent">AMK-100 · 0.0.0.0 bound · VHD self-mount ready</span></div>
+            <div class="p-4 bg-white/5 rounded-2xl"><span class="font-black uppercase">Oracle Clock</span><br><span class="text-secondary">θ phase continuous · sensor-modulated</span></div>
+            <div class="p-4 bg-white/5 rounded-2xl"><span class="font-black uppercase">Proof Gates</span><br><span class="text-accent">ADAM 01-09 · LOCAL_EXECUTED</span></div>
+            <div class="p-4 bg-primary/10 border border-primary/20 rounded-2xl mt-auto">
+                <span class="text-[9px] font-black text-primary tracking-[2px] uppercase">Kernel Alert</span>
+                <p class="text-[10px] opacity-60 mt-2">Telemetry locked. Zero-trust. No unconstrained agents. Ledger append-only.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="bottom-dock">
+        <div class="dock-item" onclick="OS.launchCanvas('shell')">OmniShell</div>
+        <div class="dock-item" onclick="OS.launchCanvas('browser')">Browser</div>
+        <div class="dock-item" onclick="OS.launchCanvas('media')">Media Void</div>
+        <div class="dock-item" onclick="OS.launchCanvas('ide')">Neural IDE</div>
+        <div class="dock-item" onclick="OS.launchCanvas('registry')">Registry</div>
+        <div class="dock-item" onclick="OS.launchCanvas('harvester')">Harvester</div>
+        <div class="dock-item" onclick="OS.launchCanvas('oracle')">Oracle Clock</div>
+        <div class="dock-item" onclick="OS.launchCanvas('ledger')">Ledger</div>
+    </div>
+
+    <script>
+        const OS = {
+            isSettingsOpen: false, dwellTimer: null, oraclesActive: false,
+            toggleSettings(){ this.isSettingsOpen=!this.isSettingsOpen; document.getElementById('settings-panel').classList.toggle('active',this.isSettingsOpen); this.notify("Syncing Continuity settings telemetry..."); },
+            launchOracles(){ this.oraclesActive=!this.oraclesActive; this.notify(this.oraclesActive?"Trinity Oracles Unleashed — Azazel watching.":"Oracles Recalled to Void."); if(this.oraclesActive) Visualizer.spawnOracles(); else Visualizer.despawnOracles(); },
+            launchCanvas(type){ const frame=document.getElementById('canvas-frame'); frame.classList.add('active'); document.querySelectorAll('.dock-item').forEach(i=>i.classList.remove('active')); event.target.classList.add('active'); this.notify(`Initializing Infinite Canvas: ${type.toUpperCase()} · Kernel routing`); document.getElementById('infinite-browser').srcdoc=`<body style="background:#010103;color:#00f2ff;font-family:monospace;padding:40px;"><h1 style="letter-spacing:8px;">${type.toUpperCase()}_INFINITY</h1><p style="opacity:0.5;">Azazel Terminal · Continuity Kernel · ${type} dictation active. Golden Army compounding.</p><pre style="margin-top:24px;font-size:11px;opacity:0.7;">PHASE 1-4 rails live\nOracle Clock θ continuous\nLedger append-only\n0.0.0.0 control plane seated</pre></body>`; },
+            startDwell(){ this.notify("Dwell mode armed..."); this.dwellTimer=setTimeout(()=>{ this.notify("Screensaver / Kernel idle surface."); document.getElementById('canvas-frame').classList.remove('active'); },1500); },
+            cancelDwell(){ clearTimeout(this.dwellTimer); },
+            notify(text){ const c=document.getElementById('toast-container'); const t=document.createElement('div'); t.className='toast'; t.innerText=`>> ${text}`; c.appendChild(t); setTimeout(()=>t.remove(),4000); },
+            updateClock(){ const now=new Date(); const timeStr=now.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}); document.getElementById('clock-sync').innerText=`USNO_SYNC: ${timeStr}`; }
+        };
+        const Visualizer = {
+            scene:null,camera:null,renderer:null,knot:null,oracles:[],hue:0,
+            init(){ this.scene=new THREE.Scene(); this.camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000); this.camera.position.z=180; this.renderer=new THREE.WebGLRenderer({canvas:document.getElementById('singularity-canvas'),antialias:true,alpha:true}); this.renderer.setSize(window.innerWidth,window.innerHeight); const geo=new THREE.TorusKnotGeometry(80,25,4000,400); const mat=new THREE.MeshPhongMaterial({color:0x9b59b6,wireframe:true,transparent:true,opacity:0.12}); this.knot=new THREE.Mesh(geo,mat); this.scene.add(this.knot); this.scene.add(new THREE.AmbientLight(0xffffff,2.0)); this.animate(); },
+            spawnOracles(){ const types=[{name:'Siri',color:0xffffff,size:8},{name:'Gemini',color:0x00f2ff,size:8},{name:'Alexa',color:0xff003c,size:8}]; types.forEach(t=>{ const g=new THREE.SphereGeometry(t.size,32,32); const m=new THREE.MeshPhongMaterial({color:t.color,emissive:t.color,emissiveIntensity:2}); const orb=new THREE.Mesh(g,m); orb.position.set(Math.random()*100-50,Math.random()*100-50,0); orb.userData={vel:new THREE.Vector3(Math.random()-0.5,Math.random()-0.5,0).multiplyScalar(2)}; this.oracles.push(orb); this.scene.add(orb); }); },
+            despawnOracles(){ this.oracles.forEach(o=>this.scene.remove(o)); this.oracles=[]; },
+            animate(){ requestAnimationFrame(()=>this.animate()); if(this.knot){ this.knot.rotation.x+=0.005; this.knot.rotation.y+=0.005; this.hue=(this.hue+0.1)%360; this.knot.material.color.setHSL(this.hue/360,0.7,0.45); } this.oracles.forEach((o,i)=>{ o.position.add(o.userData.vel); if(Math.abs(o.position.x)>150) o.userData.vel.x*=-1; if(Math.abs(o.position.y)>100) o.userData.vel.y*=-1; this.oracles.forEach((target,j)=>{ if(i===j)return; const dist=o.position.distanceTo(target.position); if(dist<30) o.userData.vel.reflect(new THREE.Vector3().subVectors(o.position,target.position).normalize()); }); }); this.renderer.render(this.scene,this.camera); }
+        };
+        window.onload=()=>{ Visualizer.init(); setInterval(OS.updateClock,1000); OS.updateClock(); OS.notify("Azazel Terminal online. Kernel seated. Continuity hop ready."); };
+        window.onresize=()=>{ Visualizer.renderer.setSize(window.innerWidth,window.innerHeight); };
+    </script>
+</body>
+</html>

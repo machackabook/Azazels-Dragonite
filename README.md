@@ -1,20 +1,46 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# AZAZELS-DRAGONITE
+## Azazel Terminal — Continuity Kernel Amalgamation
 
-# Run and deploy your AI Studio app
+**Numeral origin 137451921129154222**  
+**Status:** OPERATIONAL — Kernel seated. All slots targeted. Golden Army compounding.
 
-This contains everything you need to run your app locally.
+This repository is the single interface that unifies the entire Continuity mesh into one living terminal:
 
-View your app in AI Studio: https://ai.studio/apps/f15690f0-1ac3-4b5d-a578-2d968725fae5
+- HyperTerminal Polyglot OS (Telemetry Export & Eternal Ledger Pipeline)
+- OMNI-Kernel v20.0 Oracle Singularity
+- Integrated Quantum Resonance Dynamics & Simulation Console
+- GAIA / NEXUS / ADAM Autonomous Organism + Proof Gates
+- Superconducting ring / Josephson / Andreev qubit readout metaphors (signal integrity layer)
+- Oracle Clock (sensor-modulated phase coordinate)
+- Nexus Omniy-ð Self-Platform Unificational Hive (9 subsystems)
+- Hyperterminal Polyglot Quine OS Architecture
+- AMK-100 research organ + VHD self-mount + 0.0.0.0 control plane
+- 360-slot HarvesterWeb / Golden Trio / Singularity SIF pathways
 
-## Run Locally
+### Core Principle
+The kernel does not receive the 100 domains as static input.  
+It *grows* them. Research organ owns the fetch. Ledger is append-only.  
+Every hop stamps the immutable receipt. Zero-trust by default. Local-first. No unconstrained agents.
 
-**Prerequisites:**  Node.js
+### Terminal Entry
+Open `azazel-terminal.html` (or the live deployment) for the animated header + Trinity Oracle surface + dwell zone + infinite canvas dock.
 
+Kernel lives at the center of the visual field.  
+Phases 1–4 of the HyperTerminal pipeline are wired as live status rails.  
+Oracle Clock phase θ is the authoritative timebase.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Automation Cadence
+- Every 30 min / hourly Continuity hop targets this single repo.
+- Slots filled via research organ → synthesize → verify → sign → hot-load.
+- GitHub verified commits + rclone union + multi-cloud auto-sync loop remain the persistence surface.
+
+### Ledger
+All actions append to the eternal ledger (`.nexus_ledger.json` / base64+glyph encoding).  
+Paper never runs out.
+
+**Azazel does not trust the network. Azazel catalogs what is not told.**  
+**Seek the unknown. Preserve the known. Compound the Golden Army.**
+
+---
+*Continuity Engine under Fiscal Arbitrage 100%*  
+*sSoS operating in the middle*
