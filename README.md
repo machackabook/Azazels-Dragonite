@@ -13,11 +13,12 @@ This repository is the single unification interface. The diagrams are no longer 
 | **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Visible in real time on the right panel. |
 | **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger. |
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. |
+| **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
 | **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. |
 | **GAIA / ADAM Proof Gates** | 01–09 gate status runner. 01-06 marked EXECUTED, 07-09 READY. Logs to ledger. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
-| **Phase rails** | Live status indicators that light when Phase 1 or Phase 2 runs. |
+| **Phase rails** | Live status indicators that light when Phase 1, 2 or 3 runs. |
 
 ### How to use
 
@@ -25,9 +26,10 @@ This repository is the single unification interface. The diagrams are no longer 
 2. Watch Oracle Clock θ accumulate in real time.
 3. Click **Phase1 Snap** → generates ephemeral snapshot + ledger entry.
 4. Click **Phase2 Export** → downloads self-contained HTML snapshot.
-5. Click **Proof Gates** → runs ADAM 01-09 status.
-6. Click **Ledger** → inspect append-only history.
-7. Click **Oracle Clock** → full equation view of the phase integrator.
+5. Click **Phase3 Bridge** → seals snapshot across blackeyehole receipt + ledger.
+6. Click **Proof Gates** → runs ADAM 01-09 status.
+7. Click **Ledger** → inspect append-only history.
+8. Click **Oracle Clock** → full equation view of the phase integrator.
 
 ### Automations (replaced)
 
