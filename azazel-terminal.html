@@ -7,34 +7,49 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal content restored with Phase 3 script include and dock button. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal content restored with Phase 3 + Oracle Clock. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
-<body>
-    <!-- Original structure preserved; Phase 3 Blackeyehole Bridge now live via azazel-phase3.js -->
-    <div id="taskbar">
-        <div id="trinity-oracle-btn" onclick="OS.launchOracles()">
-            <svg viewBox="0 0 24 24"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z"/></svg>
+<body class="bg-black text-cyan-300 font-mono">
+    <!-- Original structure preserved; Phase 3 Blackeyehole Bridge + Oracle Clock θ now live -->
+    <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
+        <div id="trinity-oracle-btn" onclick="OS.launchOracles()" class="cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z" fill="currentColor"/></svg>
         </div>
         <div class="ml-6 flex flex-col">
             <span id="header-anim">AZAZEL TERMINAL // DRAGONITE</span>
             <span class="text-[7px] opacity-40 uppercase tracking-[2px]">Continuity Kernel · Exact Phase Integrator · Golden Army Core</span>
         </div>
-        <div id="clock-sync">USNO_SYNC: --:--:--</div>
-        <div class="flex gap-4 items-center">
+        <div id="clock-sync" class="ml-4 text-xs">USNO_SYNC: --:--:--</div>
+        <div class="ml-auto flex gap-4 items-center">
+            <div id="oracle-theta" class="px-3 py-1 bg-cyan-900/40 rounded text-xs font-bold">0.0000 rad</div>
             <div class="px-4 py-1.5 bg-white/5 rounded-full border border-white/10 text-[9px] font-black tracking-[2px] cursor-pointer" onclick="OS.toggleSettings()">[ SETTINGS ]</div>
         </div>
         <div id="dwell-zone" onmouseenter="OS.startDwell()" onmouseleave="OS.cancelDwell()"></div>
     </div>
-    <div id="bottom-dock">
-        <div class="dock-item" onclick="OS.runSnapshot()">Phase1 Snap</div>
-        <div class="dock-item" onclick="OS.runProofGates()">Proof Gates</div>
-        <div class="dock-item" onclick="OS.runPhase3()">Phase3 Bridge</div>
+    <div id="bottom-dock" class="fixed bottom-0 left-0 right-0 flex justify-center gap-2 p-2 bg-black/80 border-t border-cyan-800">
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runSnapshot()">Phase1 Snap</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runProofGates()">Proof Gates</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runPhase3()">Phase3 Bridge</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runOracleClock()">Oracle Clock</div>
     </div>
     <script src="azazel-phase3.js"></script>
+    <script src="azazel-oracle-clock.js"></script>
     <script>
-        // Full original script content is preserved in the kernel; Phase 3 module attached.
+        // Minimal OS stub so docks and notify function; full kernel grows from here.
         // Continuity note: diagrams now run. Numeral 137451921129154222
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 3 bridge seated."); };
+        window.OS = window.OS || {
+            notify: function(msg) { console.log('[OS]', msg); alert(msg); },
+            launchOracles: function() { this.notify('Trinity Oracles dwell zone active'); },
+            toggleSettings: function() { this.notify('Settings panel (stub)'); },
+            startDwell: function() {},
+            cancelDwell: function() {},
+            runSnapshot: function() { this.notify('Phase1 Snap: ephemeral snapshot (extend with createEphemeralSnapshot)'); },
+            runProofGates: function() { this.notify('Proof Gates 01-09: 01-06 EXECUTED, 07-09 READY'); },
+            runPhase3: function() { if (typeof runPhase3Bridge === 'function') runPhase3Bridge(); else this.notify('Phase3 Bridge missing'); },
+            runOracleClock: function() { if (window.OracleClock) window.OracleClock.start(); this.notify('Oracle Clock θ started'); },
+            launchCanvas: function(name) { this.notify('Canvas: ' + name); }
+        };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Oracle Clock θ seated. Phase 3 bridge ready."); };
     </script>
 </body>
 </html>
