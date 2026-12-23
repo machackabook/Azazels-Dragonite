@@ -7,10 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal content restored with Phase 3 + Oracle Clock. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal content restored with Phase 1 Ledger + Phase 3 + Oracle Clock. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
-    <!-- Original structure preserved; Phase 3 Blackeyehole Bridge + Oracle Clock θ now live -->
+    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 3 Blackeyehole Bridge + Oracle Clock θ now live -->
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
         <div id="trinity-oracle-btn" onclick="OS.launchOracles()" class="cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z" fill="currentColor"/></svg>
@@ -31,7 +31,9 @@
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runProofGates()">Proof Gates</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runPhase3()">Phase3 Bridge</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runOracleClock()">Oracle Clock</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.viewLedger()">Ledger</div>
     </div>
+    <script src="azazel-phase1-ledger.js"></script>
     <script src="azazel-phase3.js"></script>
     <script src="azazel-oracle-clock.js"></script>
     <script>
@@ -43,13 +45,21 @@
             toggleSettings: function() { this.notify('Settings panel (stub)'); },
             startDwell: function() {},
             cancelDwell: function() {},
-            runSnapshot: function() { this.notify('Phase1 Snap: ephemeral snapshot (extend with createEphemeralSnapshot)'); },
+            runSnapshot: function() { if (typeof runPhase1Snap === 'function') return runPhase1Snap(); this.notify('Phase1 missing'); },
             runProofGates: function() { this.notify('Proof Gates 01-09: 01-06 EXECUTED, 07-09 READY'); },
             runPhase3: function() { if (typeof runPhase3Bridge === 'function') runPhase3Bridge(); else this.notify('Phase3 Bridge missing'); },
             runOracleClock: function() { if (window.OracleClock) window.OracleClock.start(); this.notify('Oracle Clock θ started'); },
+            viewLedger: function() {
+                if (window.Ledger) {
+                    const recent = Ledger.getRecent(5);
+                    this.notify('Ledger recent: ' + recent.map(e => e.hash.slice(0,8)).join(', '));
+                } else {
+                    this.notify('Ledger not seated');
+                }
+            },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Oracle Clock θ seated. Phase 3 bridge ready."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready."); };
     </script>
 </body>
 </html>
