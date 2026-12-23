@@ -11,10 +11,10 @@ This repository is the single unification interface. The diagrams are no longer 
 | Diagram Source | What is now functional |
 |---|---|
 | **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Live readout in taskbar via `azazel-oracle-clock.js`. |
-| **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger. |
+| **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger via `azazel-phase1-ledger.js`. |
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. |
 | **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
-| **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. |
+| **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. Concrete in `azazel-phase1-ledger.js`. |
 | **GAIA / ADAM Proof Gates** | 01–09 gate status runner. 01-06 marked EXECUTED, 07-09 READY. Logs to ledger. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
@@ -44,4 +44,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Oracle Clock θ integrator seated (commits 4ef1a0e / 2cf3bdb)*
+*Latest hop: Phase 1 ephemeral snapshot + Eternal Ledger (Phase 4) seated (commits e41fe488 / c682f4ff)*
