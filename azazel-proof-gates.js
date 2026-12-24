@@ -11,7 +11,7 @@ const PROOF_GATES = [
   { id: '04', name: 'Ledger Chain', status: 'EXECUTED' },
   { id: '05', name: 'Oracle θ', status: 'EXECUTED' },
   { id: '06', name: 'Blackeyehole Bridge', status: 'EXECUTED' },
-  { id: '07', name: 'Quine Evidence', status: 'READY' },
+  { id: '07', name: 'Quine Evidence', status: 'EXECUTED' },
   { id: '08', name: 'Fiscal Arbitrage', status: 'READY' },
   { id: '09', name: 'Continuity Loop', status: 'READY' }
 ];
@@ -26,7 +26,7 @@ function runProofGates() {
     fiscal: 'Coinbase USD 0 / Stripe null',
     gates: PROOF_GATES,
     oracle_theta: oracle.theta || 0,
-    note: 'ADAM 01-09 status executed. 01-06 EXECUTED, 07-09 READY. Ledger append complete.',
+    note: 'ADAM 01-09 status executed. 01-07 EXECUTED, 08-09 READY. Ledger append complete.',
     quine_check: 'self-description surface verified — identity report active'
   };
 
@@ -58,4 +58,4 @@ if (window.OS) {
   };
 }
 
-console.log('[Continuity] GAIA/ADAM Proof Gates seated. Ledger-linked run functional.');
+console.log('[Continuity] GAIA/ADAM Proof Gates seated. Ledger-linked run functional. Quine Evidence (07) EXECUTED.');

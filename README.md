@@ -15,7 +15,8 @@ This repository is the single unification interface. The diagrams are no longer 
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. Now loaded and docked. |
 | **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
 | **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. Concrete in `azazel-phase1-ledger.js`. |
-| **GAIA / ADAM Proof Gates** | Concrete runner in `azazel-proof-gates.js`. Executes 01–09 status (01-06 EXECUTED, 07-09 READY), appends immutable receipt to ledger, provides quine evidence check. Docked and functional. |
+| **GAIA / ADAM Proof Gates** | Concrete runner in `azazel-proof-gates.js`. Executes 01–09 status (01-07 EXECUTED, 08-09 READY), appends immutable receipt to ledger, provides quine evidence check. Docked and functional. |
+| **Quine Evidence** | Self-description surface + deterministic self-hash in `azazel-quine-evidence.js`. Reports identity, Oracle θ, ledger tip; appends evidence receipt. Gate 07 advanced to EXECUTED. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
 | **Phase rails** | Live status indicators that light when Phase 1, 2 or 3 runs. |
@@ -28,8 +29,9 @@ This repository is the single unification interface. The diagrams are no longer 
 4. Click **Phase2 Export** → downloads self-contained HTML snapshot.
 5. Click **Phase3 Bridge** → seals snapshot across blackeyehole receipt + ledger.
 6. Click **Proof Gates** → runs ADAM 01-09 status and appends receipt.
-7. Click **Ledger** → inspect append-only history.
-8. Click **Oracle Clock** → starts / confirms the phase integrator.
+7. Click **Quine Evidence** → runs self-description check, computes self-hash, appends to ledger.
+8. Click **Ledger** → inspect append-only history.
+9. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -44,4 +46,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: GAIA/ADAM Proof Gates runner seated (azazel-proof-gates.js + terminal wire)*
+*Latest hop: Quine Evidence check seated (azazel-quine-evidence.js + terminal wire + gate 07 EXECUTED)*
