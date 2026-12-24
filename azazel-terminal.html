@@ -7,10 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal content restored with Phase 1 Ledger + Phase 2 Export + Phase 3 + Oracle Clock. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal content restored with Phase 1 Ledger + Phase 2 Export + Phase 3 + Oracle Clock + Proof Gates. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
-    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 2 Export + Phase 3 Blackeyehole Bridge + Oracle Clock θ now live -->
+    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 2 Export + Phase 3 Blackeyehole Bridge + Oracle Clock θ + Proof Gates now live -->
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
         <div id="trinity-oracle-btn" onclick="OS.launchOracles()" class="cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z" fill="currentColor"/></svg>
@@ -41,6 +41,7 @@
     <script src="azazel-phase2.js"></script>
     <script src="azazel-phase3.js"></script>
     <script src="azazel-oracle-clock.js"></script>
+    <script src="azazel-proof-gates.js"></script>
     <script>
         // Minimal OS stub so docks and notify function; full kernel grows from here.
         // Continuity note: diagrams now run. Numeral 137451921129154222
@@ -51,7 +52,7 @@
             startDwell: function() {},
             cancelDwell: function() {},
             runSnapshot: function() { if (typeof runPhase1Snap === 'function') return runPhase1Snap(); this.notify('Phase1 missing'); },
-            runProofGates: function() { this.notify('Proof Gates 01-09: 01-06 EXECUTED, 07-09 READY'); },
+            runProofGates: function() { if (typeof runProofGates === 'function') return runProofGates(); this.notify('Proof Gates missing'); },
             runPhase3: function() { if (typeof runPhase3Bridge === 'function') runPhase3Bridge(); else this.notify('Phase3 Bridge missing'); },
             runOracleClock: function() { if (window.OracleClock) window.OracleClock.start(); this.notify('Oracle Clock θ started'); },
             viewLedger: function() {
@@ -64,7 +65,7 @@
             },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + 2 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + 2 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready. Proof Gates functional."); };
     </script>
 </body>
 </html>
