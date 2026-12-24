@@ -7,10 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal content restored with Phase 1 Ledger + Phase 3 + Oracle Clock. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal content restored with Phase 1 Ledger + Phase 2 Export + Phase 3 + Oracle Clock. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
-    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 3 Blackeyehole Bridge + Oracle Clock θ now live -->
+    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 2 Export + Phase 3 Blackeyehole Bridge + Oracle Clock θ now live -->
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
         <div id="trinity-oracle-btn" onclick="OS.launchOracles()" class="cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z" fill="currentColor"/></svg>
@@ -26,14 +26,19 @@
         </div>
         <div id="dwell-zone" onmouseenter="OS.startDwell()" onmouseleave="OS.cancelDwell()"></div>
     </div>
+    <div id="phase-rails" class="flex justify-center gap-4 p-1 text-[10px] opacity-60">
+        <span id="p1">P1</span><span id="p2">P2</span><span id="p3">P3</span>
+    </div>
     <div id="bottom-dock" class="fixed bottom-0 left-0 right-0 flex justify-center gap-2 p-2 bg-black/80 border-t border-cyan-800">
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runSnapshot()">Phase1 Snap</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="exportPhase2()">Phase2 Export</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runProofGates()">Proof Gates</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runPhase3()">Phase3 Bridge</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runOracleClock()">Oracle Clock</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.viewLedger()">Ledger</div>
     </div>
     <script src="azazel-phase1-ledger.js"></script>
+    <script src="azazel-phase2.js"></script>
     <script src="azazel-phase3.js"></script>
     <script src="azazel-oracle-clock.js"></script>
     <script>
@@ -59,7 +64,7 @@
             },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + 2 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready."); };
     </script>
 </body>
 </html>
