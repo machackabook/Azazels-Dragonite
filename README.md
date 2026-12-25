@@ -10,7 +10,7 @@ This repository is the single unification interface. The diagrams are no longer 
 
 | Diagram Source | What is now functional |
 |---|---|
-| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Live readout in taskbar via `azazel-oracle-clock.js`. |
+| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Live readout in taskbar via `azazel-oracle-clock.js`. Enhanced hop: clamped dt, noise floor, history buffer. |
 | **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger via `azazel-phase1-ledger.js`. |
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. Now loaded and docked. |
 | **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
@@ -46,4 +46,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Quine Evidence check seated (azazel-quine-evidence.js + terminal wire + gate 07 EXECUTED)*
+*Latest hop: Oracle Clock θ phase integrator enhanced (clamped dt, noise floor, history buffer)*
