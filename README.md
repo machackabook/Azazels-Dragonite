@@ -18,6 +18,7 @@ This repository is the single unification interface. The diagrams are no longer 
 | **GAIA / ADAM Proof Gates** | Concrete runner in `azazel-proof-gates.js`. Executes 01–09 status (01-07 EXECUTED, 08-09 READY), appends immutable receipt to ledger, provides quine evidence check. Docked and functional. |
 | **Quine Evidence** | Self-description surface + deterministic self-hash in `azazel-quine-evidence.js`. Reports identity, Oracle θ, ledger tip; appends evidence receipt. Gate 07 advanced to EXECUTED. |
 | **Continuity Loop** | Preserve-enhance-synthesize runner in `azazel-continuity-loop.js`. Captures Oracle θ + ledger tip, applies golden-ratio resonance, synthesizes next-gen receipt, appends to Eternal Ledger. Gate 09 advanced. Docked and functional. |
+| **Quantum Resonance Console** | Numeral-digit-sum modulated ω coupled to live Oracle θ in `azazel-quantum-resonance.js`. Computes instantaneous resonance frequency, stamps compact base64-like evidence token, appends receipt to ledger. Docked and functional. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
 | **Phase rails** | Live status indicators that light when Phase 1, 2 or 3 runs. |
@@ -32,8 +33,9 @@ This repository is the single unification interface. The diagrams are no longer 
 6. Click **Proof Gates** → runs ADAM 01-09 status and appends receipt.
 7. Click **Quine Evidence** → runs self-description check, computes self-hash, appends to ledger.
 8. Click **Continuity Loop** → runs preserve-enhance-synthesize with golden resonance, appends receipt.
-9. Click **Ledger** → inspect append-only history.
-10. Click **Oracle Clock** → starts / confirms the phase integrator.
+9. Click **Quantum Resonance** → couples numeral digit-sum to Oracle θ, computes ω, stamps token, appends receipt.
+10. Click **Ledger** → inspect append-only history.
+11. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -48,4 +50,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Continuity Loop (Gate 09) preserve-enhance-synthesize with golden-ratio resonance seated*
+*Latest hop: Quantum Resonance console (ω = numeral_digit_sum coupling to Oracle θ) seated*
