@@ -7,10 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal content restored with Phase 1 Ledger + Phase 2 Export + Phase 3 + Oracle Clock + Proof Gates + Quine Evidence + Continuity Loop + Quantum Resonance + Ledger QR + Telemetry Sensor + Fiscal Arbitrage Stamp. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal content restored with Phase 1 Ledger + Phase 2 Export + Phase 3 + Oracle Clock + Proof Gates + Quine Evidence + Continuity Loop + Quantum Resonance + Ledger QR + Telemetry Sensor + Fiscal Arbitrage Stamp + Numeral Proximity Hunter. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
-    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 2 Export + Phase 3 Blackeyehole Bridge + Oracle Clock θ + Proof Gates + Quine Evidence + Continuity Loop + Quantum Resonance + Ledger QR + Telemetry Sensor + Fiscal Arbitrage Stamp now live -->
+    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 2 Export + Phase 3 Blackeyehole Bridge + Oracle Clock θ + Proof Gates + Quine Evidence + Continuity Loop + Quantum Resonance + Ledger QR + Telemetry Sensor + Fiscal Arbitrage Stamp + Numeral Proximity Hunter now live -->
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
         <div id="trinity-oracle-btn" onclick="OS.launchOracles()" class="cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z" fill="currentColor"/></svg>
@@ -41,6 +41,7 @@
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runLedgerQR()">Ledger QR</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runTelemetrySensor()">Telemetry</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runFiscalArbitrage()">Fiscal Stamp</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runNumeralProximity()">Numeral Proximity</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.viewLedger()">Ledger</div>
     </div>
     <script src="azazel-phase1-ledger.js"></script>
@@ -54,6 +55,7 @@
     <script src="azazel-ledger-qr.js"></script>
     <script src="azazel-telemetry-sensor.js"></script>
     <script src="azazel-fiscal-arbitrage.js"></script>
+    <script src="azazel-numeral-proximity.js"></script>
     <script>
         // Minimal OS stub so docks and notify function; full kernel grows from here.
         // Continuity note: diagrams now run. Numeral 137451921129154222
@@ -73,6 +75,7 @@
             runLedgerQR: function() { if (typeof runLedgerQR === 'function') return runLedgerQR(); this.notify('Ledger QR missing'); },
             runTelemetrySensor: function() { if (typeof runTelemetrySensor === 'function') return runTelemetrySensor(); this.notify('Telemetry Sensor missing'); },
             runFiscalArbitrage: function() { if (typeof runFiscalArbitrage === 'function') return runFiscalArbitrage(); this.notify('Fiscal Arbitrage missing'); },
+            runNumeralProximity: function() { if (typeof runNumeralProximity === 'function') return runNumeralProximity(); this.notify('Numeral Proximity missing'); },
             viewLedger: function() {
                 if (window.Ledger) {
                     const recent = Ledger.getRecent(5);
@@ -83,7 +86,7 @@
             },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + 2 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready. Proof Gates functional. Quine Evidence seated. Continuity Loop seated. Quantum Resonance seated. Ledger QR seated. Telemetry Sensor seated. Fiscal Arbitrage Stamp seated."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + 2 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready. Proof Gates functional. Quine Evidence seated. Continuity Loop seated. Quantum Resonance seated. Ledger QR seated. Telemetry Sensor seated. Fiscal Arbitrage Stamp seated. Numeral Proximity Hunter seated."); };
     </script>
 </body>
 </html>
