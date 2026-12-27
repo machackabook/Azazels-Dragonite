@@ -20,6 +20,7 @@ This repository is the single unification interface. The diagrams are no longer 
 | **Continuity Loop** | Preserve-enhance-synthesize runner in `azazel-continuity-loop.js`. Captures Oracle θ + ledger tip, applies golden-ratio resonance, synthesizes next-gen receipt, appends to Eternal Ledger. Gate 09 advanced. Docked and functional. |
 | **Quantum Resonance Console** | Numeral-digit-sum modulated ω coupled to live Oracle θ in `azazel-quantum-resonance.js`. Computes instantaneous resonance frequency, stamps compact base64-like evidence token, appends receipt to ledger. Docked and functional. |
 | **Ledger QR Immortalizer** | Compact base64-style token generator for ledger tip + numeral in `azazel-ledger-qr.js`. Stamps immutable QR receipt, appends to Eternal Ledger. Never runs out of paper. Docked and functional. |
+| **Telemetry Sensor** | Environment catalog + numeral proximity delta (digit-sum) in `azazel-telemetry-sensor.js`. Captures UA stub, screen, timestamp; appends receipt to Eternal Ledger. Docked and functional. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
 | **Phase rails** | Live status indicators that light when Phase 1, 2 or 3 runs. |
@@ -36,8 +37,9 @@ This repository is the single unification interface. The diagrams are no longer 
 8. Click **Continuity Loop** → runs preserve-enhance-synthesize with golden resonance, appends receipt.
 9. Click **Quantum Resonance** → couples numeral digit-sum to Oracle θ, computes ω, stamps token, appends receipt.
 10. Click **Ledger QR** → generates compact base64 token for tip + numeral, appends receipt.
-11. Click **Ledger** → inspect append-only history.
-12. Click **Oracle Clock** → starts / confirms the phase integrator.
+11. Click **Telemetry** → catalogs env fingerprint + numeral proximity, appends receipt.
+12. Click **Ledger** → inspect append-only history.
+13. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -52,4 +54,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Ledger QR Immortalizer (compact base64 token for tip + numeral) seated*
+*Latest hop: Telemetry Sensor (env catalog + numeral proximity) seated*
