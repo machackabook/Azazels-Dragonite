@@ -7,10 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal content restored with Phase 1 Ledger + Phase 2 Export + Phase 3 + Oracle Clock + Proof Gates + Quine Evidence + Continuity Loop + Quantum Resonance + Ledger QR + Telemetry Sensor + Fiscal Arbitrage Stamp + Numeral Proximity Hunter. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal + Horizon Residual from received kernel proof. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
-    <!-- Original structure preserved; Phase 1 + Eternal Ledger + Phase 2 Export + Phase 3 Blackeyehole Bridge + Oracle Clock θ + Proof Gates + Quine Evidence + Continuity Loop + Quantum Resonance + Ledger QR + Telemetry Sensor + Fiscal Arbitrage Stamp + Numeral Proximity Hunter now live -->
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
         <div id="trinity-oracle-btn" onclick="OS.launchOracles()" class="cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-6 h-6"><path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5z" fill="currentColor"/></svg>
@@ -29,7 +28,7 @@
     <div id="phase-rails" class="flex justify-center gap-4 p-1 text-[10px] opacity-60">
         <span id="p1">P1</span><span id="p2">P2</span><span id="p3">P3</span>
     </div>
-    <div id="bottom-dock" class="fixed bottom-0 left-0 right-0 flex justify-center gap-2 p-2 bg-black/80 border-t border-cyan-800">
+    <div id="bottom-dock" class="fixed bottom-0 left-0 right-0 flex justify-center gap-2 p-2 bg-black/80 border-t border-cyan-800 flex-wrap">
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runSnapshot()">Phase1 Snap</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="exportPhase2()">Phase2 Export</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runProofGates()">Proof Gates</div>
@@ -42,6 +41,7 @@
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runTelemetrySensor()">Telemetry</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runFiscalArbitrage()">Fiscal Stamp</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runNumeralProximity()">Numeral Proximity</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runHorizonResidual()">Horizon Residual</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.viewLedger()">Ledger</div>
     </div>
     <script src="azazel-phase1-ledger.js"></script>
@@ -56,9 +56,8 @@
     <script src="azazel-telemetry-sensor.js"></script>
     <script src="azazel-fiscal-arbitrage.js"></script>
     <script src="azazel-numeral-proximity.js"></script>
+    <script src="azazel-horizon-residual.js"></script>
     <script>
-        // Minimal OS stub so docks and notify function; full kernel grows from here.
-        // Continuity note: diagrams now run. Numeral 137451921129154222
         window.OS = window.OS || {
             notify: function(msg) { console.log('[OS]', msg); alert(msg); },
             launchOracles: function() { this.notify('Trinity Oracles dwell zone active'); },
@@ -76,6 +75,7 @@
             runTelemetrySensor: function() { if (typeof runTelemetrySensor === 'function') return runTelemetrySensor(); this.notify('Telemetry Sensor missing'); },
             runFiscalArbitrage: function() { if (typeof runFiscalArbitrage === 'function') return runFiscalArbitrage(); this.notify('Fiscal Arbitrage missing'); },
             runNumeralProximity: function() { if (typeof runNumeralProximity === 'function') return runNumeralProximity(); this.notify('Numeral Proximity missing'); },
+            runHorizonResidual: function() { if (typeof runHorizonResidual === 'function') return runHorizonResidual(); this.notify('Horizon Residual missing'); },
             viewLedger: function() {
                 if (window.Ledger) {
                     const recent = Ledger.getRecent(5);
@@ -86,7 +86,7 @@
             },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Phase 1 + 2 + Eternal Ledger seated. Oracle Clock θ running. Phase 3 bridge ready. Proof Gates functional. Quine Evidence seated. Continuity Loop seated. Quantum Resonance seated. Ledger QR seated. Telemetry Sensor seated. Fiscal Arbitrage Stamp seated. Numeral Proximity Hunter seated."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. All prior subsystems + Horizon Residual (kernel proof) seated. Numeral 137451921129154222."); };
     </script>
 </body>
 </html>
