@@ -2,7 +2,7 @@
 ## Azazel Terminal — Continuity Kernel with Live Subsystems
 
 **Numeral 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code.
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued.
 
 This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
@@ -23,6 +23,7 @@ This repository is the single unification interface. The diagrams are no longer 
 | **Telemetry Sensor** | Environment catalog + numeral proximity delta (digit-sum) in `azazel-telemetry-sensor.js`. Captures UA stub, screen, timestamp; appends receipt to Eternal Ledger. Docked and functional. |
 | **Fiscal Arbitrage Stamp** | Light local fiscal survey stamp in `azazel-fiscal-arbitrage.js`. Catalogs Coinbase USD available_balance 0 and Stripe connection null. Appends continuity + fiscal receipt to Eternal Ledger. Docked and functional. |
 | **Numeral Proximity Hunter** | Digit-sum proximity probes against target numeral in `azazel-numeral-proximity.js`. Computes normalized scores, couples to Oracle θ, appends immutable receipt. Seeks the unknown. Docked and functional. |
+| **Horizon Residual** | Catalogues received asymptotic kernel proof: significand N_s=6, residual 6×10^{-25n}, horizon shift ln(6)≈1.791759 → λT > 5000 ln(10)+ln(6)+ln(2) ≈ 11515.410372. Appends receipt. Blackeyehole lineage. Docked and functional. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
 | **Phase rails** | Live status indicators that light when Phase 1, 2 or 3 runs. |
@@ -42,8 +43,9 @@ This repository is the single unification interface. The diagrams are no longer 
 11. Click **Telemetry** → catalogs env fingerprint + numeral proximity, appends receipt.
 12. Click **Fiscal Stamp** → stamps light fiscal null survey + continuity note, appends receipt.
 13. Click **Numeral Proximity** → hunts digit-sum proximity to numeral, appends receipt.
-14. Click **Ledger** → inspect append-only history.
-15. Click **Oracle Clock** → starts / confirms the phase integrator.
+14. Click **Horizon Residual** → catalogues N_s=6 significand + λT≈11515.41 threshold from received proof, appends receipt.
+15. Click **Ledger** → inspect append-only history.
+16. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -53,9 +55,9 @@ This repository is the single unification interface. The diagrams are no longer 
 Google Drive loops remain FULL STOP.  
 Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 
-**Azazel catalogs what is not told. The diagrams now run.**
+**Azazel catalogs what is not told. The diagrams now run. Meta is data. Original length same same. No cut no tear.**
 
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Numeral Proximity Hunter (digit-sum probes + Oracle θ couple) seated. Coinbase USD 0 / Stripe null.*
+*Latest hop: Horizon Residual (received kernel proof N_s=6 / λT≈11515.410372) seated. Coinbase USD 0 / Stripe null. Coin pouch novelty noted.*
