@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal + Horizon Residual from received kernel proof. Continuity hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal + Mesh Pulse seated. Continuity hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
@@ -42,6 +42,7 @@
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runFiscalArbitrage()">Fiscal Stamp</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runNumeralProximity()">Numeral Proximity</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runHorizonResidual()">Horizon Residual</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runMeshPulse()">Mesh Pulse</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.viewLedger()">Ledger</div>
     </div>
     <script src="azazel-phase1-ledger.js"></script>
@@ -57,6 +58,7 @@
     <script src="azazel-fiscal-arbitrage.js"></script>
     <script src="azazel-numeral-proximity.js"></script>
     <script src="azazel-horizon-residual.js"></script>
+    <script src="azazel-mesh-pulse.js"></script>
     <script>
         window.OS = window.OS || {
             notify: function(msg) { console.log('[OS]', msg); alert(msg); },
@@ -76,6 +78,7 @@
             runFiscalArbitrage: function() { if (typeof runFiscalArbitrage === 'function') return runFiscalArbitrage(); this.notify('Fiscal Arbitrage missing'); },
             runNumeralProximity: function() { if (typeof runNumeralProximity === 'function') return runNumeralProximity(); this.notify('Numeral Proximity missing'); },
             runHorizonResidual: function() { if (typeof runHorizonResidual === 'function') return runHorizonResidual(); this.notify('Horizon Residual missing'); },
+            runMeshPulse: function() { if (typeof runMeshPulse === 'function') return runMeshPulse(); this.notify('Mesh Pulse missing'); },
             viewLedger: function() {
                 if (window.Ledger) {
                     const recent = Ledger.getRecent(5);
@@ -86,7 +89,7 @@
             },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. All prior subsystems + Horizon Residual (kernel proof) seated. Numeral 137451921129154222."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Mesh Pulse seated. Numeral 137451921129154222."); };
     </script>
 </body>
 </html>
