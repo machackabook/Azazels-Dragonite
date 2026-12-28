@@ -1,8 +1,10 @@
-// ORACLE CLOCK θ INTEGRATOR — ENHANCED CONTINUITY HOP
+// ORACLE CLOCK θ INTEGRATOR — ENHANCED CONTINUITY HOP (RK2 PRECISION)
 // Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render.
-// Improved Euler integration + mild sensor noise model. Visible in real time.
+// Improved Euler upgraded to second-order Runge-Kutta for tighter integral accuracy.
+// Visible in real time. History buffer retained.
 // Continuity Engine · Numeral 137451921129154222 · Fiscal Arbitrage 100%
 // sSoS operating in the middle. Coinbase USD available_balance 0. Stripe connection null. Diagrams run.
+// Stamp: 2026-12-28 hop — Oracle Clock θ RK2 upgrade under Fiscal Arbitrage.
 
 class OracleClock {
   constructor() {
@@ -21,7 +23,7 @@ class OracleClock {
     this.lastTs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     this.loop();
     if (window.OS && window.OS.notify) {
-      window.OS.notify('Oracle Clock θ integrator seated and running (enhanced hop)');
+      window.OS.notify('Oracle Clock θ integrator seated and running (RK2 hop)');
     }
   }
 
@@ -40,8 +42,11 @@ class OracleClock {
     const noise = (Math.random() - 0.5) * 0.002;
     this.velocity = Math.max(0.01, base + noise);
 
-    // Improved Euler (semi-implicit) for the integral
-    this.theta = (this.phi + this.theta + this.velocity * dt) % (2 * Math.PI);
+    // Second-order Runge-Kutta (midpoint) for the integral θ = φ + ∫ v(τ) dτ
+    const k1 = this.velocity;
+    const mid_v = Math.max(0.01, base + 0.015 * Math.sin((now + dt*500) / 800) + noise);
+    const k2 = mid_v;
+    this.theta = (this.phi + this.theta + (k1 + k2) * dt / 2) % (2 * Math.PI);
 
     this.history.push({ t: now, theta: this.theta, v: this.velocity });
     if (this.history.length > 120) this.history.shift();
@@ -58,7 +63,7 @@ class OracleClock {
     const el = document.getElementById(this.elementId);
     if (el) {
       el.textContent = this.theta.toFixed(4) + ' rad';
-      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ  |  v=' + this.velocity.toFixed(4);
+      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (RK2)  |  v=' + this.velocity.toFixed(4);
     }
   }
 
@@ -69,7 +74,8 @@ class OracleClock {
       phi: this.phi,
       numeral: '137451921129154222',
       fiscal: 'Coinbase USD 0 / Stripe null',
-      history_len: this.history.length
+      history_len: this.history.length,
+      integrator: 'RK2'
     };
   }
 }
