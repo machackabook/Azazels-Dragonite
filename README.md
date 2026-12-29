@@ -2,7 +2,7 @@
 ## Azazel Terminal — Continuity Kernel with Live Subsystems
 
 **Numeral 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ RK2 precision live.
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ RK4 precision live.
 
 This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
@@ -10,7 +10,7 @@ This repository is the single unification interface. The diagrams are no longer 
 
 | Diagram Source | What is now functional |
 |---|---|
-| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Live readout in taskbar via `azazel-oracle-clock.js`. Enhanced hop: RK2 midpoint integrator, clamped dt, noise floor, history buffer. |
+| **Oracle Clock** (GAIA/NEXUS research note) | Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render. Live readout in taskbar via `azazel-oracle-clock.js`. Enhanced hop: RK4 classical fourth-order integrator, clamped dt, noise floor, history buffer, phase glow. |
 | **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger via `azazel-phase1-ledger.js`. |
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. Now loaded and docked. |
 | **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
@@ -32,7 +32,7 @@ This repository is the single unification interface. The diagrams are no longer 
 ### How to use
 
 1. Open `azazel-terminal.html` (or the deployed surface).
-2. Watch Oracle Clock θ accumulate in real time in the taskbar (RK2 precision).
+2. Watch Oracle Clock θ accumulate in real time in the taskbar (RK4 precision).
 3. Click **Phase1 Snap** → generates ephemeral snapshot + ledger entry.
 4. Click **Phase2 Export** → downloads self-contained HTML snapshot.
 5. Click **Phase3 Bridge** → seals snapshot across blackeyehole receipt + ledger.
@@ -62,4 +62,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Mesh Pulse functional coupling (Oracle θ + ledger tip). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
+*Latest hop: Oracle Clock θ RK4 phase integrator. Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
