@@ -1,10 +1,10 @@
-// ORACLE CLOCK θ INTEGRATOR — RK4 CONTINUITY HOP (FOURTH-ORDER PRECISION)
+// ORACLE CLOCK θ INTEGRATOR — ADAPTIVE RK4 CONTINUITY HOP (FOURTH-ORDER + VARIANCE CLAMP)
 // Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render.
-// Upgraded from RK2 to classical fourth-order Runge-Kutta for tighter integral accuracy under noise.
+// Upgraded: classical RK4 + adaptive dt clamp based on recent velocity variance for tighter integral accuracy under noise.
 // Visible in real time. History buffer retained. Phase rail coupling live.
 // Continuity Engine · Numeral 137451921129154222 · Fiscal Arbitrage 100%
 // sSoS operating in the middle. Coinbase USD available_balance 0. Stripe connection null. Diagrams run.
-// Stamp: 2026-12-28 hop — Oracle Clock θ RK4 upgrade under Fiscal Arbitrage. Noisy neighbor catalogs the unknown.
+// Stamp: 2026-12-29 hop — Oracle Clock θ adaptive RK4 under Fiscal Arbitrage. Noisy neighbor catalogs the unknown.
 
 class OracleClock {
   constructor() {
@@ -23,7 +23,7 @@ class OracleClock {
     this.lastTs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     this.loop();
     if (window.OS && window.OS.notify) {
-      window.OS.notify('Oracle Clock θ integrator seated and running (RK4 hop)');
+      window.OS.notify('Oracle Clock θ integrator seated and running (adaptive RK4 hop)');
     }
   }
 
@@ -38,10 +38,21 @@ class OracleClock {
     return Math.max(0.01, base + noise);
   }
 
+  // Simple variance of recent velocities for adaptive clamp
+  recentVariance() {
+    if (this.history.length < 5) return 0;
+    const vs = this.history.slice(-10).map(h => h.v);
+    const mean = vs.reduce((a,b)=>a+b,0) / vs.length;
+    const varr = vs.reduce((a,b)=>a + (b-mean)*(b-mean),0) / vs.length;
+    return Math.sqrt(varr);
+  }
+
   loop() {
     if (!this.running) return;
     const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const dt = Math.min((now - this.lastTs) / 1000, 0.1); // clamp large jumps
+    let dt = Math.min((now - this.lastTs) / 1000, 0.1); // base clamp
+    const varClamp = 0.05 + this.recentVariance() * 2;
+    dt = Math.min(dt, Math.max(0.008, varClamp)); // adaptive tighter under variance
     this.lastTs = now;
 
     this.velocity = this.velocityFn(now);
@@ -69,7 +80,7 @@ class OracleClock {
     const el = document.getElementById(this.elementId);
     if (el) {
       el.textContent = this.theta.toFixed(4) + ' rad';
-      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (RK4)  |  v=' + this.velocity.toFixed(4);
+      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (adaptive RK4)  |  v=' + this.velocity.toFixed(4) + '  |  var=' + this.recentVariance().toFixed(5);
       // Simple phase rail glow
       el.style.boxShadow = `0 0 ${8 + Math.sin(this.theta) * 4}px rgba(0, 243, 255, 0.6)`;
     }
@@ -83,7 +94,8 @@ class OracleClock {
       numeral: '137451921129154222',
       fiscal: 'Coinbase USD 0 / Stripe null',
       history_len: this.history.length,
-      integrator: 'RK4'
+      integrator: 'adaptive-RK4',
+      recent_var: this.recentVariance()
     };
   }
 }
