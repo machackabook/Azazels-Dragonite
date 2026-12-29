@@ -2,7 +2,7 @@
 ## Azazel Terminal — Continuity Kernel with Live Subsystems
 
 **Numeral 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live. Oracle Clock θ RK2 precision live.
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ RK2 precision live.
 
 This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
@@ -24,7 +24,7 @@ This repository is the single unification interface. The diagrams are no longer 
 | **Fiscal Arbitrage Stamp** | Light local fiscal survey stamp in `azazel-fiscal-arbitrage.js`. Catalogs Coinbase USD available_balance 0 and Stripe connection null. Appends continuity + fiscal receipt to Eternal Ledger. Docked and functional. |
 | **Numeral Proximity Hunter** | Digit-sum proximity probes against target numeral in `azazel-numeral-proximity.js`. Computes normalized scores, couples to Oracle θ, appends immutable receipt. Seeks the unknown. Docked and functional. |
 | **Horizon Residual** | Catalogues received asymptotic kernel proof: significand N_s=6, residual 6×10^{-25n}, horizon shift ln(6)≈1.791759 → λT > 5000 ln(10)+ln(6)+ln(2) ≈ 11515.410372. Appends receipt. Blackeyehole lineage. Docked and functional. |
-| **Mesh Pulse** | Companion pulse in `azazel-mesh-pulse.js`. Couples live Oracle θ + ledger tip + fiscal null survey into immutable receipt, appends to Eternal Ledger. Docked and functional. Advances the neural-mesh topography. |
+| **Mesh Pulse** | Companion pulse in `azazel-mesh-pulse.js`. Now functionally coupled to live OracleClock.getState().theta + Ledger.getRecent tip + fiscal null survey into immutable receipt, appends to Eternal Ledger. Docked and functional. Advances the neural-mesh topography. |
 | **Quine / Registry** | Self-description surface (identity report, not a worm). |
 | **OMNI-Kernel visual core** | Three.js torus-knot singularity + Trinity Oracles + dwell zone + animated header. |
 | **Phase rails** | Live status indicators that light when Phase 1, 2 or 3 runs. |
@@ -52,7 +52,7 @@ This repository is the single unification interface. The diagrams are no longer 
 ### Automations (replaced)
 
 - `azazel-dragonite-kernel-hop` — hourly, targets this repo only, advances one real subsystem per hop.
-- `azazel-mesh-pulse` — hourly companion pulse, same target, implements capability not references. Now concrete.
+- `azazel-mesh-pulse` — hourly companion pulse, same target, implements capability not references. Now concrete and functionally coupled.
 
 Google Drive loops remain FULL STOP.  
 Zero-trust. No unconstrained agents. Ledger never runs out of paper.
@@ -62,4 +62,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Oracle Clock θ RK2 upgrade (second-order midpoint integrator). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
+*Latest hop: Mesh Pulse functional coupling (Oracle θ + ledger tip). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
