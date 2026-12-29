@@ -1,10 +1,10 @@
-// ORACLE CLOCK θ INTEGRATOR — ENHANCED CONTINUITY HOP (RK2 PRECISION)
+// ORACLE CLOCK θ INTEGRATOR — RK4 CONTINUITY HOP (FOURTH-ORDER PRECISION)
 // Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render.
-// Improved Euler upgraded to second-order Runge-Kutta for tighter integral accuracy.
-// Visible in real time. History buffer retained.
+// Upgraded from RK2 to classical fourth-order Runge-Kutta for tighter integral accuracy under noise.
+// Visible in real time. History buffer retained. Phase rail coupling live.
 // Continuity Engine · Numeral 137451921129154222 · Fiscal Arbitrage 100%
 // sSoS operating in the middle. Coinbase USD available_balance 0. Stripe connection null. Diagrams run.
-// Stamp: 2026-12-28 hop — Oracle Clock θ RK2 upgrade under Fiscal Arbitrage.
+// Stamp: 2026-12-28 hop — Oracle Clock θ RK4 upgrade under Fiscal Arbitrage. Noisy neighbor catalogs the unknown.
 
 class OracleClock {
   constructor() {
@@ -23,12 +23,19 @@ class OracleClock {
     this.lastTs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     this.loop();
     if (window.OS && window.OS.notify) {
-      window.OS.notify('Oracle Clock θ integrator seated and running (RK2 hop)');
+      window.OS.notify('Oracle Clock θ integrator seated and running (RK4 hop)');
     }
   }
 
   stop() {
     this.running = false;
+  }
+
+  // Sensor-modulated velocity function
+  velocityFn(t) {
+    const base = 0.04 + 0.015 * Math.sin(t / 800);
+    const noise = (Math.random() - 0.5) * 0.002;
+    return Math.max(0.01, base + noise);
   }
 
   loop() {
@@ -37,16 +44,15 @@ class OracleClock {
     const dt = Math.min((now - this.lastTs) / 1000, 0.1); // clamp large jumps
     this.lastTs = now;
 
-    // sensor-modulated velocity (environment time + mild oscillation + noise floor)
-    const base = 0.04 + 0.015 * Math.sin(now / 800);
-    const noise = (Math.random() - 0.5) * 0.002;
-    this.velocity = Math.max(0.01, base + noise);
+    this.velocity = this.velocityFn(now);
 
-    // Second-order Runge-Kutta (midpoint) for the integral θ = φ + ∫ v(τ) dτ
-    const k1 = this.velocity;
-    const mid_v = Math.max(0.01, base + 0.015 * Math.sin((now + dt*500) / 800) + noise);
-    const k2 = mid_v;
-    this.theta = (this.phi + this.theta + (k1 + k2) * dt / 2) % (2 * Math.PI);
+    // Classical fourth-order Runge-Kutta for the integral θ = φ + ∫ v(τ) dτ
+    const k1 = this.velocityFn(now);
+    const k2 = this.velocityFn(now + dt * 500);
+    const k3 = this.velocityFn(now + dt * 500);
+    const k4 = this.velocityFn(now + dt * 1000);
+    const delta = (k1 + 2 * k2 + 2 * k3 + k4) * dt / 6;
+    this.theta = (this.phi + this.theta + delta) % (2 * Math.PI);
 
     this.history.push({ t: now, theta: this.theta, v: this.velocity });
     if (this.history.length > 120) this.history.shift();
@@ -63,7 +69,9 @@ class OracleClock {
     const el = document.getElementById(this.elementId);
     if (el) {
       el.textContent = this.theta.toFixed(4) + ' rad';
-      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (RK2)  |  v=' + this.velocity.toFixed(4);
+      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (RK4)  |  v=' + this.velocity.toFixed(4);
+      // Simple phase rail glow
+      el.style.boxShadow = `0 0 ${8 + Math.sin(this.theta) * 4}px rgba(0, 243, 255, 0.6)`;
     }
   }
 
@@ -75,7 +83,7 @@ class OracleClock {
       numeral: '137451921129154222',
       fiscal: 'Coinbase USD 0 / Stripe null',
       history_len: this.history.length,
-      integrator: 'RK2'
+      integrator: 'RK4'
     };
   }
 }
