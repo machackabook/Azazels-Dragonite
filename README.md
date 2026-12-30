@@ -2,7 +2,7 @@
 ## Azazel Terminal — Continuity Kernel with Live Subsystems
 
 **Numeral 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator live.
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator live. Phase 4 Integrity Verifier live.
 
 This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
@@ -14,7 +14,7 @@ This repository is the single unification interface. The diagrams are no longer 
 | **HyperTerminal Phase 1** | Ephemeral snapshot generator (`Phase1 Snap` dock). Creates structured minoie-style snapshot and appends to ledger via `azazel-phase1-ledger.js`. |
 | **HyperTerminal Phase 2** | Downloadable MHTML-style export (`Phase2 Export` dock). Generates self-contained HTML snapshot of current kernel state and triggers browser download. Advances the Phase pipeline. Now loaded and docked. |
 | **HyperTerminal Phase 3** | Blackeyehole Bridge (`Phase3 Bridge` dock). Deterministic local seal of a Phase 1 snapshot across an immutable event-horizon receipt; appends to ledger. Phase 3 now functional. |
-| **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. Concrete in `azazel-phase1-ledger.js`. |
+| **HyperTerminal Phase 4 / Eternal Ledger** | Append-only ledger in localStorage with simple hash chaining. Last 200 entries retained. Viewable via Ledger dock. Concrete in `azazel-phase1-ledger.js`. **NEW:** Chain integrity verifier in `azazel-phase4-integrity.js` — walks prev_hash + recomputes simpleHash, reports tip, appends PHASE4_INTEGRITY receipt. Docked as Phase4 Integrity. |
 | **GAIA / ADAM Proof Gates** | Concrete runner in `azazel-proof-gates.js`. Executes 01–09 status (01-07 EXECUTED, 08-09 READY), appends immutable receipt to ledger, provides quine evidence check. Docked and functional. |
 | **Quine Evidence** | Self-description surface + deterministic self-hash in `azazel-quine-evidence.js`. Reports identity, Oracle θ, ledger tip; appends evidence receipt. Gate 07 advanced to EXECUTED. |
 | **Continuity Loop** | Preserve-enhance-synthesize runner in `azazel-continuity-loop.js`. Captures Oracle θ + ledger tip, applies golden-ratio resonance, synthesizes next-gen receipt, appends to Eternal Ledger. Gate 09 advanced. Docked and functional. |
@@ -46,8 +46,9 @@ This repository is the single unification interface. The diagrams are no longer 
 13. Click **Numeral Proximity** → hunts digit-sum proximity to numeral, appends receipt.
 14. Click **Horizon Residual** → catalogues N_s=6 significand + λT≈11515.41 threshold from received proof, appends receipt.
 15. Click **Mesh Pulse** → runs mesh pulse coupling θ + tip + fiscal, appends receipt.
-16. Click **Ledger** → inspect append-only history.
-17. Click **Oracle Clock** → starts / confirms the phase integrator.
+16. Click **Phase4 Integrity** → walks Eternal Ledger chain, verifies prev_hash + simpleHash, appends PHASE4_INTEGRITY receipt.
+17. Click **Ledger** → inspect append-only history.
+18. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -62,4 +63,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator. Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
+*Latest hop: Phase 4 Eternal Ledger chain integrity verifier (prev_hash + simpleHash walk). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
