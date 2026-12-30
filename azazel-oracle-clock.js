@@ -1,10 +1,12 @@
-// ORACLE CLOCK θ INTEGRATOR — ADAPTIVE RK4 + RESIDUAL ACCUMULATOR CONTINUITY HOP
+// ORACLE CLOCK θ INTEGRATOR — ADAPTIVE RK4 + φ-MODULATED RESIDUAL ACCUMULATOR CONTINUITY HOP
 // Continuous phase integrator: θ = φ + ∫ v(τ) dτ, sensor-modulated velocity, θ mod 2π render.
-// Upgraded: classical RK4 + adaptive dt clamp + residual accumulator (tracks integral error proxy for proof-gate coupling).
+// Upgraded: classical RK4 + adaptive dt clamp + residual accumulator with golden-ratio (φ) modulation for continuity coupling.
 // Visible in real time. History buffer retained. Phase rail coupling live. Residual exposed for GAIA/ADAM readiness.
 // Continuity Engine · Numeral 137451921129154222 · Fiscal Arbitrage 100%
 // sSoS operating in the middle. Coinbase USD available_balance 0. Stripe connection null. Diagrams run.
-// Stamp: 2026-12-29 hop — Oracle Clock θ residual accumulator under Fiscal Arbitrage. Noisy neighbor catalogs the unknown.
+// Stamp: 2026-12-29 hop — Oracle Clock θ residual φ-modulation under Fiscal Arbitrage. Noisy neighbor catalogs the unknown.
+
+const PHI = 1.618033988749895; // golden ratio for continuity resonance
 
 class OracleClock {
   constructor() {
@@ -15,7 +17,7 @@ class OracleClock {
     this.running = false;
     this.elementId = 'oracle-theta';
     this.history = [];
-    this.residual = 0; // integral error proxy / residual accumulator
+    this.residual = 0; // integral error proxy / residual accumulator with φ modulation
   }
 
   start() {
@@ -24,7 +26,7 @@ class OracleClock {
     this.lastTs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     this.loop();
     if (window.OS && window.OS.notify) {
-      window.OS.notify('Oracle Clock θ integrator seated and running (adaptive RK4 + residual hop)');
+      window.OS.notify('Oracle Clock θ integrator seated and running (adaptive RK4 + φ-residual hop)');
     }
   }
 
@@ -32,11 +34,12 @@ class OracleClock {
     this.running = false;
   }
 
-  // Sensor-modulated velocity function
+  // Sensor-modulated velocity function with light φ bias
   velocityFn(t) {
     const base = 0.04 + 0.015 * Math.sin(t / 800);
     const noise = (Math.random() - 0.5) * 0.002;
-    return Math.max(0.01, base + noise);
+    const phiMod = 0.001 * Math.sin(t * PHI / 1000);
+    return Math.max(0.01, base + noise + phiMod);
   }
 
   // Simple variance of recent velocities for adaptive clamp
@@ -66,8 +69,8 @@ class OracleClock {
     const delta = (k1 + 2 * k2 + 2 * k3 + k4) * dt / 6;
     this.theta = (this.phi + this.theta + delta) % (2 * Math.PI);
 
-    // Residual accumulator: simple error proxy from velocity variance * dt (for proof-gate / quine coupling)
-    this.residual = (this.residual + this.recentVariance() * dt) % 1.0;
+    // Residual accumulator: variance * dt * φ modulation (continuity resonance proxy for proof-gate / quine coupling)
+    this.residual = (this.residual + this.recentVariance() * dt * PHI) % 1.0;
 
     this.history.push({ t: now, theta: this.theta, v: this.velocity, residual: this.residual });
     if (this.history.length > 120) this.history.shift();
@@ -84,7 +87,7 @@ class OracleClock {
     const el = document.getElementById(this.elementId);
     if (el) {
       el.textContent = this.theta.toFixed(4) + ' rad';
-      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (adaptive RK4 + residual)  |  v=' + this.velocity.toFixed(4) + '  |  var=' + this.recentVariance().toFixed(5) + '  |  res=' + this.residual.toFixed(6);
+      el.title = 'Oracle Clock θ = φ + ∫ v(τ) dτ (adaptive RK4 + φ-residual)  |  v=' + this.velocity.toFixed(4) + '  |  var=' + this.recentVariance().toFixed(5) + '  |  res=' + this.residual.toFixed(6);
       // Simple phase rail glow
       el.style.boxShadow = `0 0 ${8 + Math.sin(this.theta) * 4}px rgba(0, 243, 255, 0.6)`;
     }
@@ -99,8 +102,9 @@ class OracleClock {
       numeral: '137451921129154222',
       fiscal: 'Coinbase USD 0 / Stripe null',
       history_len: this.history.length,
-      integrator: 'adaptive-RK4-residual',
-      recent_var: this.recentVariance()
+      integrator: 'adaptive-RK4-phi-residual',
+      recent_var: this.recentVariance(),
+      phi_mod: PHI
     };
   }
 }
