@@ -2,7 +2,7 @@
 ## Azazel Terminal — Continuity Kernel with Live Subsystems
 
 **Numeral 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator live. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp live.
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator live. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp live. sSoS Embodiment Pulse live.
 
 This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
@@ -22,7 +22,8 @@ This repository is the single unification interface. The diagrams are no longer 
 | **Ledger QR Immortalizer** | Compact base64-style token generator for ledger tip + numeral in `azazel-ledger-qr.js`. Stamps immutable QR receipt, appends to Eternal Ledger. Never runs out of paper. Docked and functional. |
 | **Telemetry Sensor** | Environment catalog + numeral proximity delta (digit-sum) in `azazel-telemetry-sensor.js`. Captures UA stub, screen, timestamp; appends receipt to Eternal Ledger. Docked and functional. |
 | **Fiscal Arbitrage Stamp** | Light local fiscal survey stamp in `azazel-fiscal-arbitrage.js`. Catalogs Coinbase USD available_balance 0 and Stripe connection null. Appends continuity + fiscal receipt to Eternal Ledger. Docked and functional. |
-| **Continuity Fiscal Stamp** | **NEW:** Light fiscal null survey + Oracle θ residual coupling + continuity score in `azazel-continuity-fiscal-stamp.js`. Stamps Coinbase USD 0 / Stripe null, appends CONTINUITY_FISCAL_HOP receipt to Eternal Ledger. Docked and functional. |
+| **Continuity Fiscal Stamp** | Light fiscal null survey + Oracle θ residual coupling + continuity score in `azazel-continuity-fiscal-stamp.js`. Stamps Coinbase USD 0 / Stripe null, appends CONTINUITY_FISCAL_HOP receipt to Eternal Ledger. Docked and functional. |
+| **sSoS Embodiment Pulse** | **NEW:** Modular encoding of numeral (digit-sum + φ) coupled to live Oracle θ residual, compact base64-like token stamp in `azazel-ssos-embodiment.js`. Appends SSOS_EMBODIMENT receipt to Eternal Ledger. Operating in the middle. Docked and functional. |
 | **Numeral Proximity Hunter** | Digit-sum proximity probes against target numeral in `azazel-numeral-proximity.js`. Computes normalized scores, couples to Oracle θ, appends immutable receipt. Seeks the unknown. Docked and functional. |
 | **Horizon Residual** | Catalogues received asymptotic kernel proof: significand N_s=6, residual 6×10^{-25n}, horizon shift ln(6)≈1.791759 → λT > 5000 ln(10)+ln(6)+ln(2) ≈ 11515.410372. Appends receipt. Blackeyehole lineage. Docked and functional. |
 | **Mesh Pulse** | Companion pulse in `azazel-mesh-pulse.js`. Now functionally coupled to live OracleClock.getState().theta + Ledger.getRecent tip + fiscal null survey into immutable receipt, appends to Eternal Ledger. Docked and functional. Advances the neural-mesh topography. |
@@ -49,8 +50,9 @@ This repository is the single unification interface. The diagrams are no longer 
 15. Click **Mesh Pulse** → runs mesh pulse coupling θ + tip + fiscal, appends receipt.
 16. Click **Phase4 Integrity** → walks Eternal Ledger chain, verifies prev_hash + simpleHash, appends PHASE4_INTEGRITY receipt.
 17. Click **Continuity Fiscal Stamp** → stamps light fiscal null + Oracle θ coupling, appends CONTINUITY_FISCAL_HOP receipt.
-18. Click **Ledger** → inspect append-only history.
-19. Click **Oracle Clock** → starts / confirms the phase integrator.
+18. Click **sSoS Embodiment** → runs modular numeral encoding + Oracle θ coupling, stamps token, appends SSOS_EMBODIMENT receipt.
+19. Click **Ledger** → inspect append-only history.
+20. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -65,4 +67,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Continuity Fiscal Stamp (null survey + Oracle θ residual coupling + ledger append). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
+*Latest hop: sSoS Embodiment Pulse (modular numeral encoding + Oracle θ residual coupling + compact token + ledger append). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
