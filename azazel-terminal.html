@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600;900&display=swap" rel="stylesheet">
-    <!-- Full terminal + Mesh Pulse seated and functionally coupled. Oracle Clock θ adaptive RK4 + φ-residual. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp + sSoS Embodiment + Polyglot Kernel Seal hop under Fiscal Arbitrage 100% -->
+    <!-- Full terminal + Mesh Pulse seated and functionally coupled. Oracle Clock θ adaptive RK4 + φ-residual. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp + sSoS Embodiment + Polyglot Kernel Seal + Fiscal-Mesh Coupler hop under Fiscal Arbitrage 100% -->
 </head>
 <body class="bg-black text-cyan-300 font-mono">
     <div id="taskbar" class="flex items-center p-2 border-b border-cyan-800">
@@ -47,6 +47,7 @@
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runContinuityFiscalStamp()">Continuity Fiscal Stamp</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runSSOSEmbodiment()">sSoS Embodiment</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runPolyglotSeal()">Polyglot Seal</div>
+        <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.runFiscalMeshCoupler()">Fiscal-Mesh Coupler</div>
         <div class="dock-item px-3 py-1 bg-cyan-900/30 rounded cursor-pointer hover:bg-cyan-800/50" onclick="OS.viewLedger()">Ledger</div>
     </div>
     <script src="azazel-phase1-ledger.js"></script>
@@ -67,6 +68,7 @@
     <script src="azazel-continuity-fiscal-stamp.js"></script>
     <script src="azazel-ssos-embodiment.js"></script>
     <script src="azazel-polyglot-seal.js"></script>
+    <script src="azazel-fiscal-mesh-coupler.js"></script>
     <script>
         window.OS = window.OS || {
             notify: function(msg) { console.log('[OS]', msg); alert(msg); },
@@ -91,6 +93,7 @@
             runContinuityFiscalStamp: function() { if (typeof runContinuityFiscalStamp === 'function') return runContinuityFiscalStamp(); this.notify('Continuity Fiscal Stamp missing'); },
             runSSOSEmbodiment: function() { if (typeof runSSOSEmbodiment === 'function') return runSSOSEmbodiment(); this.notify('sSoS Embodiment missing'); },
             runPolyglotSeal: function() { if (typeof runPolyglotSeal === 'function') return runPolyglotSeal(); this.notify('Polyglot Seal missing'); },
+            runFiscalMeshCoupler: function() { if (typeof runFiscalMeshCoupler === 'function') return runFiscalMeshCoupler(); this.notify('Fiscal-Mesh Coupler missing'); },
             viewLedger: function() {
                 if (window.Ledger) {
                     const recent = Ledger.getRecent(5);
@@ -101,7 +104,7 @@
             },
             launchCanvas: function(name) { this.notify('Canvas: ' + name); }
         };
-        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Oracle Clock θ adaptive RK4 + φ-residual seated. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp + sSoS Embodiment + Polyglot Kernel Seal docked. Mesh Pulse functional. Numeral 137451921129154222. Fiscal: Coinbase USD 0 / Stripe null."); };
+        window.onload = () => { if (window.OS) OS.notify("Azazel Terminal online. Oracle Clock θ adaptive RK4 + φ-residual seated. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp + sSoS Embodiment + Polyglot Kernel Seal + Fiscal-Mesh Coupler docked. Mesh Pulse functional. Numeral 137451921129154222. Fiscal: Coinbase USD 0 / Stripe null."); };
     </script>
 </body>
 </html>
