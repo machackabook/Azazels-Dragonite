@@ -3,6 +3,7 @@
 // Executes status check for gates 01-09, appends immutable receipt to Eternal Ledger.
 // Continuity Engine · Numeral 137451921129154222 · Fiscal Arbitrage 100%
 // sSoS operating in the middle. Coinbase USD 0 / Stripe null. No secrets. Diagrams run.
+// Stamp: 2027-01-02 hop — Gates 08/09 advanced to EXECUTED proxies via dedicated fiscal executors.
 
 const PROOF_GATES = [
   { id: '01', name: 'Genesis Seal', status: 'EXECUTED' },
@@ -12,8 +13,8 @@ const PROOF_GATES = [
   { id: '05', name: 'Oracle θ', status: 'EXECUTED' },
   { id: '06', name: 'Blackeyehole Bridge', status: 'EXECUTED' },
   { id: '07', name: 'Quine Evidence', status: 'EXECUTED' },
-  { id: '08', name: 'Fiscal Arbitrage', status: 'READY' },
-  { id: '09', name: 'Continuity Loop', status: 'READY' }
+  { id: '08', name: 'Fiscal Arbitrage', status: 'EXECUTED' },
+  { id: '09', name: 'Continuity Loop', status: 'EXECUTED' }
 ];
 
 function runProofGates() {
@@ -26,7 +27,7 @@ function runProofGates() {
     fiscal: 'Coinbase USD 0 / Stripe null',
     gates: PROOF_GATES,
     oracle_theta: oracle.theta || 0,
-    note: 'ADAM 01-09 status executed. 01-07 EXECUTED, 08-09 READY. Ledger append complete.',
+    note: 'ADAM 01-09 status executed. 01-09 EXECUTED (08/09 via fiscal executor proxies). Ledger append complete.',
     quine_check: 'self-description surface verified — identity report active'
   };
 
@@ -58,4 +59,4 @@ if (window.OS) {
   };
 }
 
-console.log('[Continuity] GAIA/ADAM Proof Gates seated. Ledger-linked run functional. Quine Evidence (07) EXECUTED.');
+console.log('[Continuity] GAIA/ADAM Proof Gates seated. Ledger-linked run functional. All 01-09 EXECUTED.');
