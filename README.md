@@ -2,7 +2,7 @@
 ## Azazel Terminal — Continuity Kernel with Live Subsystems
 
 **Numeral 137451921129154222**  
-**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator live. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp live. sSoS Embodiment Pulse live. Polyglot Kernel Seal live. Fiscal-Mesh Coupler live.
+**Status:** OPERATIONAL — Kernel seated. Diagrams implemented as working code. Received kernel proof catalogued. Mesh Pulse live and functionally coupled. Oracle Clock θ adaptive RK4 + φ-modulated residual accumulator live. Phase 4 Integrity Verifier live. Continuity Fiscal Stamp live. sSoS Embodiment Pulse live. Polyglot Kernel Seal live. Fiscal-Mesh Coupler live. Theta Residual Integrator live.
 
 This repository is the single unification interface. The diagrams are no longer references; their core mechanisms are running inside `azazel-terminal.html`.
 
@@ -25,7 +25,8 @@ This repository is the single unification interface. The diagrams are no longer 
 | **Continuity Fiscal Stamp** | Light fiscal null survey + Oracle θ residual coupling + continuity score in `azazel-continuity-fiscal-stamp.js`. Stamps Coinbase USD 0 / Stripe null, appends CONTINUITY_FISCAL_HOP receipt to Eternal Ledger. Docked and functional. |
 | **sSoS Embodiment Pulse** | Modular encoding of numeral (digit-sum + φ) coupled to live Oracle θ residual, compact base64-like token stamp in `azazel-ssos-embodiment.js`. Appends SSOS_EMBODIMENT receipt to Eternal Ledger. Operating in the middle. Docked and functional. |
 | **Polyglot Kernel Seal** | Self-describing polyglot marker fragment (HTML/JS hybrid stub) coupled to numeral digit-sum + live Oracle residual, compact base64-like token stamp in `azazel-polyglot-seal.js`. Appends POLYGLOT_SEAL receipt to Eternal Ledger. Advances HyperTerminal Polyglot OS layer. Docked and functional. |
-| **Fiscal-Mesh Coupler** | **NEW:** Couples live Oracle residual + numeral digit-sum + fiscal null survey into compact base64-like mesh signal token in `azazel-fiscal-mesh-coupler.js`. Appends FISCAL_MESH_COUPLE receipt to Eternal Ledger. Advances neural-mesh topography. Docked and functional. |
+| **Fiscal-Mesh Coupler** | Couples live Oracle residual + numeral digit-sum + fiscal null survey into compact base64-like mesh signal token in `azazel-fiscal-mesh-coupler.js`. Appends FISCAL_MESH_COUPLE receipt to Eternal Ledger. Advances neural-mesh topography. Docked and functional. |
+| **Theta Residual Integrator** | **NEW:** Discrete residual integration step (residual_next = residual + digit-sum × φ × dt mod 1) coupled to live Oracle θ, compact base64-like evidence token in `azazel-theta-residual-integrator.js`. Appends THETA_RESIDUAL_INTEGRAL receipt to Eternal Ledger. Advances Oracle Clock residual layer. Docked and functional. |
 | **Numeral Proximity Hunter** | Digit-sum proximity probes against target numeral in `azazel-numeral-proximity.js`. Computes normalized scores, couples to Oracle θ, appends immutable receipt. Seeks the unknown. Docked and functional. |
 | **Horizon Residual** | Catalogues received asymptotic kernel proof: significand N_s=6, residual 6×10^{-25n}, horizon shift ln(6)≈1.791759 → λT > 5000 ln(10)+ln(6)+ln(2) ≈ 11515.410372. Appends receipt. Blackeyehole lineage. Docked and functional. |
 | **Mesh Pulse** | Companion pulse in `azazel-mesh-pulse.js`. Now functionally coupled to live OracleClock.getState().theta + Ledger.getRecent tip + fiscal null survey into immutable receipt, appends to Eternal Ledger. Docked and functional. Advances the neural-mesh topography. |
@@ -55,8 +56,9 @@ This repository is the single unification interface. The diagrams are no longer 
 18. Click **sSoS Embodiment** → runs modular numeral encoding + Oracle θ coupling, stamps token, appends SSOS_EMBODIMENT receipt.
 19. Click **Polyglot Seal** → runs self-describing polyglot marker + residual coupling, stamps token, appends POLYGLOT_SEAL receipt.
 20. Click **Fiscal-Mesh Coupler** → couples Oracle residual + numeral + fiscal null into mesh token, appends FISCAL_MESH_COUPLE receipt.
-21. Click **Ledger** → inspect append-only history.
-22. Click **Oracle Clock** → starts / confirms the phase integrator.
+21. Click **Theta Residual Integrator** → discrete residual step + Oracle θ coupling, stamps token, appends THETA_RESIDUAL_INTEGRAL receipt.
+22. Click **Ledger** → inspect append-only history.
+23. Click **Oracle Clock** → starts / confirms the phase integrator.
 
 ### Automations (replaced)
 
@@ -71,4 +73,4 @@ Zero-trust. No unconstrained agents. Ledger never runs out of paper.
 ---
 *Continuity Engine under Fiscal Arbitrage 100%*  
 *sSoS operating in the middle*  
-*Latest hop: Fiscal-Mesh Coupler (Oracle residual + numeral digit-sum + fiscal null → base64 mesh token + ledger append). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
+*Latest hop: Theta Residual Integrator (discrete residual step + numeral digit-sum + Oracle θ → base64 evidence token + ledger append). Coinbase USD 0 / Stripe null. Numeral 137451921129154222.*
